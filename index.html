@@ -53,6 +53,7 @@ table.g td.n{text-align:right;white-space:nowrap}
 table.g td.c{text-align:center}
 table.g td small{display:block;color:#777;font-size:10px;line-height:1.2}
 table.g td i{font-style:normal;color:#8a8a8a;font-size:10px;margin-left:3px}
+table.g td i.tr,.note i.tr{color:#1f6aa8;font-style:normal;font-size:9px;margin-left:3px;font-weight:bold}
 table.g .g0 td{background:var(--g0)}table.g .g1 td{background:var(--g1)}
 table.g tr.alt td{box-shadow:inset 0 0 0 999px rgba(0,0,0,.035)}
 table.g tr.gh td{font-family:Merriweather,Georgia,serif;font-weight:700;font-size:13px;color:#2f3a43;border-top:2px solid var(--box)}
@@ -155,7 +156,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-10";
+var APP_VERSION="2026.11.27-11";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -303,7 +304,7 @@ function rSMD(){
     {k:"title",h:"Title<br>Level",lab:"Title Level",cls:"c",alpha:1,filter:1,v:function(r){return r.title||"";},html:function(r){return esc(r.title||"");}}];
   ["m","12"].forEach(function(p){LB2.forEach(function(c){var f=c[0]+"_"+p,pers=c[0].charAt(0)==="p";
     cols.push({k:f,h:c[1],lab:c[1]+(p==="m"?" ("+mon+")":" (12 mo)"),cls:"n",v:function(r){return r.absent?null:r[f];},
-      html:function(r){if(r.absent)return "";var t=lbN(r[f],c[0]==="ppts"?"pts":c[0]);if(t===null)return pers?"":'<span class="na">—</span>';var rk=r.ranks&&r.ranks[f];return esc(t)+(rk?"<i>#"+rk+"</i>":"");}});});});
+      html:function(r){if(r.absent)return "";var t=lbN(r[f],c[0]==="ppts"?"pts":c[0]);if(t===null){var le=r.le&&r.le[f];return le!=null?'<span class="na" title="Not on this top '+top+' list, so at most '+le+'">≤'+esc(le)+'</span>':pers?"":'<span class="na">—</span>';}var rk=r.ranks&&r.ranks[f];return esc(t)+(rk?"<i>#"+rk+"</i>":(r.own&&r.own.indexOf(f)>=0?'<i class="tr">rpt</i>':""));}});});});
   var groups=M.sections.map(function(s){var lead=s.members.filter(function(m){return m.lead;})[0]||{};
     var x=(s.xref||[]).map(function(t){return t.replace(/ \(Upline EMD.*?section #(\d+).*/," (#$1)");});
     return {key:s.leader,title:esc((s.n||"")+". "+s.leader)+"<small>"+esc([s.title||lead.title,"SMDs "+(s.smd_total||0)+" · "+(s.smd_now||0)+" on bulletin",x.length?"+ "+x.join(", ")+" in own section":""].filter(Boolean).join(" · "))+"</small>",
@@ -311,7 +312,7 @@ function rSMD(){
   var h='<div class="rep">'+repHead("SMD Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Current month · "+esc(monShort(S.month))+" · Rolling 12: "+esc(monShort(M.r12_from))+" – "+esc(monShort(S.month))+" · "+esc(M.variant||"SMD Base")+"</span></div>";
   h+=grid({tab:"smd",cols:cols,groups:groups,head2:'<th class="nm"></th><th></th><th colspan="5" class="gm">Current month · '+esc(mon)+'</th><th colspan="5" class="g12">Rolling 12 months</th>'});
   var C=M.cutoffs||{};
-  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not in that top '+top+'. Blank = on the team list but not on this bulletin, or (Pers) outside the Personal top '+top+'. Pers rec / Pers prod = Personal bulletin; Base rec / Base pts / Lic = SMD Base bulletin. Each box is one EMD\'s team; the bold row is the leader. '+esc(baseFn())+' and '+esc(superFn())+' are filled from their own Points and Recruits reports when outside the top '+top+'.'+
+  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not in that top '+top+'. Blank = on the team list but not on this bulletin, or (Pers) outside the Personal top '+top+'. Pers rec / Pers prod = Personal bulletin; Base rec / Base pts / Lic = SMD Base bulletin. Each box is one EMD\'s team; the bold row is the leader. '+esc(baseFn())+' and '+esc(superFn())+' are filled from their own Points and Recruits reports when outside the top '+top+' (marked <i class="tr">rpt</i>, no rank; 12 mo = their last 12 months added up). <b>≤n</b> = not on that top '+top+' list, so at most n.'+
     (C.pts_m!=null?" #"+top+" cutoff: base rec "+esc(lbN(C.rec_m,"rec"))+" / "+esc(lbN(C.rec_12,"rec"))+" · base pts "+esc(lbN(C.pts_m,"pts"))+" / "+esc(lbN(C.pts_12,"pts"))+" · lic "+esc(lbN(C.lic_m,"lic"))+" / "+esc(lbN(C.lic_12,"lic"))+" (month / 12 mo).":"")+" Source: "+esc(M.source||"")+".</p></div>";
   $("main").innerHTML=h;}
 // ---------- 2. MD ----------
@@ -320,22 +321,24 @@ function rMD(){
   if(ms.indexOf(S.month)<0)S.month=ms[0];var M=D.months[S.month].md,top=M.md_top||500,mon=MON[+S.month.slice(5)-1],miss=M.missing||[];
   $("sub").textContent="MyWFG Leaders Bulletin · Marketing Director Base + Personal · Top "+top+" Canada · by Upline EMD";
   var cols=[{k:"name",h:"Name",lab:"Name",nm:1,alpha:1,filter:1,fv:function(r){return r.upline;},order:leaderOrder(),v:function(r){return r.name;},
-      html:function(r){var sm=[];if(S.mdRank)sm.push(r.upline);if(r.off_md_list)sm.push("not on the MD top "+top);return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
+      html:function(r){var sm=[];if(S.mdRank)sm.push(r.upline);if(r.off_md_list)sm.push("not on the MD top "+top);if(r.src)sm.push("filled from team reports");return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
       extraItems:function(){return '<div class="mh">Layout</div><button data-a="x" data-k="name" data-v="group" class="'+(S.mdRank?"":"on")+'">Boxes by Upline EMD</button><button data-a="x" data-k="name" data-v="rank" class="'+(S.mdRank?"on":"")+'">One ranking (everyone)</button>';},
       extra:function(v){S.mdRank=v==="rank";}},
     {k:"upline",h:"Upline<br>EMD",lab:"Upline EMD",alpha:1,filter:1,order:leaderOrder(),hide:!S.mdRank,v:function(r){return r.upline;},html:function(r){return '<span style="font-size:11px">'+esc(r.upline)+"</span>";}}];
   cols=cols.filter(function(c){return !c.hide;});
   ["m","12"].forEach(function(p){LB2.forEach(function(c,ci){var f=c[0]+"_"+p;
     cols.push({k:f,h:c[1],lab:c[1]+(p==="m"?" ("+mon+")":" (12 mo)"),cls:"n"+(ci===0?" gs":""),v:function(r){return r[f];},
-      html:function(r){var t=lbN(r[f],c[0]==="ppts"?"pts":c[0]);if(t===null)return '<span class="na">—</span>';var rk=r.ranks&&r.ranks[f];return esc(t)+(rk?"<i>#"+rk+"</i>":"");}});});});
+      html:function(r){var t=lbN(r[f],c[0]==="ppts"?"pts":c[0]),sv=r.src&&r.src[f],le=r.le&&r.le[f];if(t===null)return le!=null?'<span class="na" title="Not on this top '+top+' list, so at most '+le+'">≤'+esc(le)+'</span>':'<span class="na">—</span>';var rk=r.ranks&&r.ranks[f];
+        if(sv)return '<span title="'+(sv==="team"?"From our own team reports: this MD + team members under this MD":"From our own team reports")+'">'+esc(t)+'<i class="tr">'+(sv==="team"?"rpt*":"rpt")+"</i></span>";return esc(t)+(rk?"<i>#"+rk+"</i>":"");}});});});
   var rows=M.rows.map(function(r){var x=Object.assign({},r);x._cls=r.ours?"ours":"";return x;}),groups;
   if(S.mdRank)groups=[{title:"All MDs under our leaders <small>one ranking</small>",rows:rows}];
   else{var by={};rows.forEach(function(r){(by[r.upline]=by[r.upline]||[]).push(r);});groups=leaderOrder().filter(function(l){return by[l];}).map(function(l,gi){var t=(D.leaders||[]).filter(function(x){return x.name===l;})[0]||{};
     return {key:l,title:esc((gi+1)+". "+l)+"<small>"+esc((t.title||"")+" · "+by[l].length+" MDs")+"</small>",rows:by[l]};});}
+  var TF=M.team_fill||{};
   var NM={pts_m:"Base pts (month)",rec_m:"Base rec (month)",lic_m:"Lic (month)",pts_12:"Base pts (12 mo)",rec_12:"Base rec (12 mo)",lic_12:"Lic (12 mo)",ppts_m:"Pers prod (month)",prec_m:"Pers rec (month)",ppts_12:"Pers prod (12 mo)",prec_12:"Pers rec (12 mo)"};
   var h='<div class="rep">'+repHead("MD Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Current month · "+esc(monShort(S.month))+" · Rolling 12: "+esc(monShort(M.r12_from))+" – "+esc(monShort(S.month))+" · Marketing Director Base</span></div>";
   h+=M.pending?'<div class="empty">MD bulletin numbers will appear after the next morning refresh.</div>':grid({tab:"md",cols:cols,groups:groups,head2:'<th class="nm"></th>'+(S.mdRank?"<th></th>":"")+'<th colspan="5" class="gm">Current month · '+esc(mon)+'</th><th colspan="5" class="g12">Rolling 12 months</th>'});
-  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not on that bulletin (outside the top '+top+', or that bulletin not pulled yet). Pers rec / Pers prod = Personal bulletin (every title competes); Base rec / Base pts / Lic = Marketing Director bulletin (MD base). Only MDs whose Upline EMD is one of our leaders; each box is one EMD\'s MDs. A maroon edge = our team. Tap <b>Name</b> to switch between boxes by EMD and one ranking.'+
+  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not on that bulletin (outside the top '+top+', or that bulletin not pulled yet). Pers rec / Pers prod = Personal bulletin (every title competes); Base rec / Base pts / Lic = Marketing Director bulletin (MD base). Only MDs whose Upline EMD is one of our leaders; each box is one EMD\'s MDs. A maroon edge = our team. Tap <b>Name</b> to switch between boxes by EMD and one ranking. <b>≤n</b> = not on that top '+top+' list, so at most n. <b>Our team is always full:</b> where one of our MDs is outside the top '+top+', the number comes from our own MyWFG team reports (no rank): <i class="tr">rpt</i> = personal recruits / production from the Custom Reports'+(TF.as_of?" (as of "+esc(TF.as_of)+")":"")+'; <i class="tr">rpt*</i> = MD base = the MD plus team members whose Upline MD is that MD on our roster, down to the next MD. MyWFG has no Upline MD report, so rpt* can be lower than MyWFG\'s own MD base number when someone\'s Upline MD is only known at SMD level.'+
     (miss.length?" <b>Not pulled yet:</b> "+esc(miss.map(function(f){return NM[f]||f;}).join(", "))+" (shows — until the MyWFG export is added).":"")+" Source: "+esc(M.source||"")+".</p></div>";
   $("main").innerHTML=h;}
 // ---------- 3. Our Team: base vs base battle + points + licences ----------
