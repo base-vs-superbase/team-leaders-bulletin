@@ -156,17 +156,18 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-11";
+var APP_VERSION="2026.11.27-12";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
- {id:"smd",label:"SMD",title:"SMD Leaders Bulletin",icon:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>'},
+ {id:"assoc",label:"Associate",title:"Associate Leaders Bulletin",icon:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 3.6-7 8-7s8 3 8 7v1H4z"/>'},
  {id:"md",label:"MD",title:"MD Leaders Bulletin",icon:'<path d="M3 20h18v2H3zM5 10h3v8H5zm5-5h4v13h-4zm6 3h3v10h-3z"/>'},
+ {id:"smd",label:"SMD",title:"SMD Leaders Bulletin",icon:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>'},
  {id:"team",label:"Our Team",title:"Our Team Leaders Bulletin",icon:'<path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm8 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM2 19c0-3 3-5 6-5s6 2 6 5v1H2zm12.5-4.6c.5-.3 1-.4 1.5-.4 3 0 6 2 6 5v1h-6v-1c0-1.7-.6-3.3-1.5-4.6z"/>'},
  {id:"goals",label:"Goals",title:"Goals vs Results",icon:'<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4a6 6 0 1 1-6 6 6 6 0 0 1 6-6zm0 4a2 2 0 1 0 2 2 2 2 0 0 0-2-2z"/>'},
  {id:"att",label:"Attendance",title:"Baseshop Attendance",icon:'<path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm4.5 8.2L7.8 15.5l1.4-1.4 1.3 1.3 4.3-4.3 1.4 1.4z"/>'}
 ];
-var S={tab:(location.hash||"#team").slice(1),month:null,sort:{smd:null,md:{k:"pts_m",d:-1},team:{k:"ppts",d:-1},goals:{k:"name",d:1},att:null},filt:{smd:{},md:{},team:{},goals:{},att:{}},
+var S={tab:(location.hash||"#assoc").slice(1),month:null,sort:{assoc:{k:"ppts_m",d:-1},smd:null,md:{k:"pts_m",d:-1},team:{k:"ppts",d:-1},goals:{k:"name",d:1},att:null},filt:{assoc:{},smd:{},md:{},team:{},goals:{},att:{}},
   mdRank:false,teamAll:false,attType:"tue",attDate:"",draft:{},adraft:{},attMD:"",attBase:"",openR:null};
 var D=null,E={_rev:0,goals:{},results:{},att:{}},PEND=ls("pend")||{goals:{},results:{},att:{}},SAVE={busy:false,msg:"",err:false},CUR=null;
 function $(id){return document.getElementById(id);}
@@ -284,11 +285,11 @@ function openMenu(th,k){closeMenu();var c=CUR.C[k];if(!c)return;var F=S.filt[S.t
   m.style.left=left+"px";m.style.top=top+"px";}
 // ================= render =================
 function render(){
-  var T=TABS.filter(function(t){return t.id===S.tab;})[0]||TABS[2];S.tab=T.id;closeMenu();
+  var T=TABS.filter(function(t){return t.id===S.tab;})[0]||TABS[0];S.tab=T.id;closeMenu();
   $("nav").innerHTML=TABS.map(function(t){return '<button type="button" data-t="'+t.id+'" class="'+(t.id===S.tab?"on":"")+'"><svg viewBox="0 0 24 24">'+t.icon+"</svg>"+esc(t.label)+"</button>";}).join("");
   $("h1").textContent=T.title;$("crumbT").textContent=T.title;document.title=T.title+" - Team Competition";
   if(!D)return;
-  ({smd:rSMD,md:rMD,team:rTeam,goals:rGoals,att:rAtt})[S.tab]();bindMonth();saveBar();
+  ({assoc:rAssoc,smd:rSMD,md:rMD,team:rTeam,goals:rGoals,att:rAtt})[S.tab]();bindMonth();saveBar();
 }
 function lbN(v,f){if(v===null||v===undefined||v==="")return null;v=+v;if(isNaN(v))return null;if(f.indexOf("pts")<0)return String(Math.round(v));var a=Math.abs(v);
   return a>=1e6?(v/1e6).toFixed(2)+"M":a>=1e5?Math.round(v/1e3)+"K":a>=1e4?(v/1e3).toFixed(1)+"K":Math.round(v).toLocaleString("en-US");}
@@ -316,6 +317,32 @@ function rSMD(){
     (C.pts_m!=null?" #"+top+" cutoff: base rec "+esc(lbN(C.rec_m,"rec"))+" / "+esc(lbN(C.rec_12,"rec"))+" · base pts "+esc(lbN(C.pts_m,"pts"))+" / "+esc(lbN(C.pts_12,"pts"))+" · lic "+esc(lbN(C.lic_m,"lic"))+" / "+esc(lbN(C.lic_12,"lic"))+" (month / 12 mo).":"")+" Source: "+esc(M.source||"")+".</p></div>";
   $("main").innerHTML=h;}
 // ---------- 2. MD ----------
+function rAssoc(){
+  var ms=monthsWith("assoc");if(!ms.length){$("main").innerHTML='<div class="rep empty">Associate numbers will appear after the next morning refresh.</div>';return;}
+  if(ms.indexOf(S.month)<0)S.month=ms[0];var M=D.months[S.month].assoc,top=M.pers_top||500,mon=MON[+S.month.slice(5)-1],miss=M.missing||[];
+  $("sub").textContent="MyWFG Leaders Bulletin · Personal · Associates (TA / A / SA) · Top "+top+" Canada · by Upline EMD";
+  var cols=[{k:"name",h:"Name",lab:"Name",nm:1,alpha:1,filter:1,fv:function(r){return r.upline;},order:leaderOrder(),v:function(r){return r.name;},
+      html:function(r){var sm=[];if(S.asRank)sm.push(r.upline);if(r.off_list)sm.push("not on the Personal top "+top);if(r.src)sm.push("filled from team reports");return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
+      extraItems:function(){return '<div class="mh">Layout</div><button data-a="x" data-k="name" data-v="group" class="'+(S.asRank?"":"on")+'">Boxes by Upline EMD</button><button data-a="x" data-k="name" data-v="rank" class="'+(S.asRank?"on":"")+'">One ranking (everyone)</button>';},
+      extra:function(v){S.asRank=v==="rank";}},
+    {k:"upline",h:"Upline<br>EMD",lab:"Upline EMD",alpha:1,filter:1,order:leaderOrder(),hide:!S.asRank,v:function(r){return r.upline;},html:function(r){return '<span style="font-size:11px">'+esc(r.upline)+"</span>";}},
+    {k:"title",h:"Title<br>Level",lab:"Title Level",cls:"c",alpha:1,filter:1,order:["SA","A","TA"],v:function(r){return r.title||"";},html:function(r){return esc(r.title||"");}}];
+  cols=cols.filter(function(c){return !c.hide;});
+  ["m","12"].forEach(function(p){LB2.slice(0,2).forEach(function(c,ci){var f=c[0]+"_"+p;
+    cols.push({k:f,h:c[1],lab:c[1]+(p==="m"?" ("+mon+")":" (12 mo)"),cls:"n"+(ci===0?" gs":""),v:function(r){return r[f];},
+      html:function(r){var t=lbN(r[f],c[0]==="ppts"?"pts":c[0]),sv=r.src&&r.src[f],le=r.le&&r.le[f];if(t===null)return le!=null?'<span class="na" title="Not on this top '+top+' list, so at most '+le+'">≤'+esc(le)+'</span>':'<span class="na">—</span>';var rk=r.ranks&&r.ranks[f];
+        if(sv)return '<span title="'+(sv==="team"?"":"From our own team reports")+'">'+esc(t)+'<i class="tr">'+(sv==="team"?"rpt*":"rpt")+"</i></span>";return esc(t)+(rk?"<i>#"+rk+"</i>":"");}});});});
+  var rows=M.rows.map(function(r){var x=Object.assign({},r);x._cls=r.ours?"ours":"";return x;}),groups;
+  if(S.asRank)groups=[{title:"All associates under our leaders <small>one ranking</small>",rows:rows}];
+  else{var by={};rows.forEach(function(r){(by[r.upline]=by[r.upline]||[]).push(r);});groups=leaderOrder().filter(function(l){return by[l];}).map(function(l,gi){var t=(D.leaders||[]).filter(function(x){return x.name===l;})[0]||{};
+    return {key:l,title:esc((gi+1)+". "+l)+"<small>"+esc((t.title||"")+" · "+by[l].length+" associates")+"</small>",rows:by[l]};});}
+  var TF=M.team_fill||{};
+  var NM={pts_m:"Base pts (month)",rec_m:"Base rec (month)",lic_m:"Lic (month)",pts_12:"Base pts (12 mo)",rec_12:"Base rec (12 mo)",lic_12:"Lic (12 mo)",ppts_m:"Pers prod (month)",prec_m:"Pers rec (month)",ppts_12:"Pers prod (12 mo)",prec_12:"Pers rec (12 mo)"};
+  var h='<div class="rep">'+repHead("Associate Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Current month · "+esc(monShort(S.month))+" · Rolling 12: "+esc(monShort(M.r12_from))+" – "+esc(monShort(S.month))+" · Personal bulletin, associates</span></div>";
+  h+=M.pending?'<div class="empty">Associate numbers will appear after the next morning refresh.</div>':grid({tab:"md",cols:cols,groups:groups,head2:'<th class="nm"></th>'+(S.asRank?"<th></th>":"")+'<th></th><th colspan="2" class="gm">Current month · '+esc(mon)+'</th><th colspan="2" class="g12">Rolling 12 months</th>'});
+  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not on that bulletin (outside the Personal top '+top+'). Associates = Title Level TA, A or SA on the MyWFG Personal bulletin (every title competes there, this tab shows only associates), for the teams of the leaders we follow; each box is one Upline EMD\'s associates. A maroon edge = our team. Tap <b>Name</b> to switch between boxes by EMD and one ranking. <b>Our team is always full:</b> our licensed associates (and any with numbers) are always listed; where they are outside the top '+top+' the number comes from our own MyWFG team reports (no rank, marked <i class="tr">rpt</i>: Custom Reports Total Personal Recruits / Net Points'+(M.as_of?", as of "+esc(M.as_of):"")+').'+
+    (miss.length?" <b>Not pulled yet:</b> "+esc(miss.join(", "))+".":"")+" Source: "+esc(M.source||"")+".</p></div>";
+  $("main").innerHTML=h;}
 function rMD(){
   var ms=monthsWith("md");if(!ms.length){$("main").innerHTML='<div class="rep empty">MD bulletin numbers will appear after the next morning refresh.</div>';return;}
   if(ms.indexOf(S.month)<0)S.month=ms[0];var M=D.months[S.month].md,top=M.md_top||500,mon=MON[+S.month.slice(5)-1],miss=M.missing||[];
@@ -372,24 +399,22 @@ function rTeam(){
     return {p:p,s:s,name:p.name,prec:s.prec,prec_12:s.prec_12,ppts:s.ppts,ppts_12:s.ppts_12,lic_m:s.lic_m,lic_12:s.lic_12,_cls:""};});
   var h='<div class="rep">'+repHead("Our Team Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Base vs base · then everyone, current month vs 12 months</span></div>";
   h+=battle(M,rows);
-  var showAll=S.teamAll,hidden=0,list=rows.filter(function(r){var keep=showAll||r.p.lic||r.prec||r.prec_12||r.ppts||r.ppts_12||r.lic_m||r.lic_12;if(!keep)hidden++;return keep;});
+  var list=rows.filter(function(r){return !!r.p.dl;});
   function cell(f,big){return function(r){var v=r[f];if(!M||v==null)return "";return v?(big?"<b>"+fmt(v)+"</b>":fmt(v)):"0";};}
   var mon=MON[+S.month.slice(5)-1];
   var cols=[
     {k:"name",h:"Name",lab:"Name",nm:1,alpha:1,v:function(r){return r.name;},html:function(r){return '<b class="no">'+r._n+"</b>"+esc(r.name)+(r.s.lic_new?' <span class="tag n">Licensed '+esc(r.s.lic_new.slice(5))+"</span>":"");}}];
   [["m"," ("+mon+")",""],["12"," (12 mo)","_12"]].forEach(function(P){var m=P[0]==="m";
     cols.push({k:"prec"+P[2],h:"Pers<br>Recruits",lab:"Pers Recruits"+P[1],cls:"n gs",v:function(r){return r["prec"+P[2]];},html:cell("prec"+P[2],m)},
-      {k:"ppts"+P[2],h:"Pers<br>Production",lab:"Pers Production"+P[1],cls:"n",v:function(r){return r["ppts"+P[2]];},html:cell("ppts"+P[2],m)},
-      {k:"lic_"+(m?"m":"12"),h:"Licences<br>in team",lab:"Licences in team"+P[1],cls:"n",v:function(r){return r["lic_"+(m?"m":"12")];},html:cell("lic_"+(m?"m":"12"),m)});});
+      {k:"ppts"+P[2],h:"Pers<br>Production",lab:"Pers Production"+P[1],cls:"n",v:function(r){return r["ppts"+P[2]];},html:cell("ppts"+P[2],m)});});
   cols.push({k:"team",h:"Team",lab:"Team",cls:"c gs",alpha:1,filter:1,order:["Base","Super base"],v:function(r){return r.p.team==="superbase"?"Super base":"Base";},html:function(r){return teamTag(r.p.team);}},
-    {k:"licd",h:"Licensed",lab:"Licensed",cls:"c",filter:1,order:["New this month","Yes","No"],v:function(r){return r.s.lic_new?"New this month":r.p.lic?"Yes":"No";},html:function(r){return r.s.lic_new?'<span class="tag n">New</span>':r.p.lic?"✓":"";}},
     {k:"title",h:"Title<br>Level",lab:"Title Level",cls:"c",alpha:1,filter:1,v:function(r){return r.p.title||"";},html:function(r){return esc(r.p.title||"");}},
     {k:"md",h:"Upline<br>MD",lab:"Upline MD",alpha:1,filter:1,v:function(r){return r.p.md||"";},html:function(r){return '<span style="font-size:11px">'+esc(r.p.md||"")+"</span>";}});
-  var emd=ourEmd();var g={title:esc(emd.name)+(emd.title?" ("+esc(emd.title)+")":"")+" · our hierarchy<small>base + super base, everyone competes</small>",rows:list,foot:hidden||showAll?'<button class="btn2" data-more="team">'+(showAll?"Show only licensed or with numbers":"+ "+hidden+" more (not licensed, no numbers yet) · Show")+"</button>":""};
-  h+=grid({tab:"team",cols:cols,groups:[g],head2:'<th class="nm"></th><th colspan="3" class="gm">Current month · '+esc(mon)+'</th><th colspan="3" class="g12">Last 12 months</th><th colspan="4"></th>'});
+  var g={rows:list};
+  h+=grid({tab:"team",cols:cols,groups:[g],head2:'<th class="nm"></th><th colspan="2" class="gm">Current month · '+esc(mon)+'</th><th colspan="2" class="g12">Last 12 months</th><th colspan="3"></th>'});
   var LN=D.lic_note||{};
   var PS=(M&&M.pts_src)||{},stale=Object.keys(PS).filter(function(k){return PS[k].stale;}).length;
-  h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. <b>Licences in team</b> = new licences (MyWFG Downline Status) of the person and everyone in their team (people they recruited, their recruits\' recruits, and anyone whose Upline MD they are); '+esc(baseFn())+' = his base, '+esc(superFn())+' = his super base. Counted since '+esc(LN.tracked_from||"")+' (people licensed before then show ✓ but are not counted as new).</p></div>';
+  h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. Only licensed people are listed (MyWFG Downline Status, Life and/or Securities Registered) ('+list.length+').</p></div>';
   $("main").innerHTML=h;}
 // ---------- 4. Goals vs Results: one editable grid of all licensed people ----------
 function draftN(){var n=0;Object.keys(S.draft).forEach(function(k){if(Object.keys(S.draft[k]).length)n++;});return n;}
@@ -487,7 +512,7 @@ $("main").addEventListener("click",function(e){var b;
 });
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.tab=b.getAttribute("data-t");history.replaceState(null,"","#"+S.tab);window.scrollTo(0,0);render();});
 $("refresh").onclick=function(){load();};
-window.addEventListener("hashchange",function(){S.tab=location.hash.slice(1)||"team";render();});
+window.addEventListener("hashchange",function(){S.tab=location.hash.slice(1)||"assoc";render();});
 window.addEventListener("beforeunload",function(e){if(draftN()||adraftN()){e.preventDefault();e.returnValue="";}});
 D=ls("data");var e0=ls("entries");if(e0)E=e0;if(D){S.month=D.month;render();status();}else render();
 load();
