@@ -155,7 +155,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-9";
+var APP_VERSION="2026.11.27-10";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -209,6 +209,8 @@ function smdOf(team){return roster().filter(function(p){return p.title==="SMD"&&
 function baseSmd(){return smdOf("base");}
 function superSmd(){return smdOf("superbase");}
 function firstName(n){n=String(n||"").trim();return n?n.split(/\s+/)[0]:"";}
+function baseFn(){return firstName(baseSmd().name)||"Base";}
+function superFn(){return firstName(superSmd().name)||"Super";}
 function ourEmd(){
   var md=String(baseSmd().md||""), name="", title="", m=md.match(/^(.*)\s+\(([^)]+)\)\s*$/);
   if(m){name=m[1];title=m[2];}else if(md)name=md;
@@ -309,7 +311,7 @@ function rSMD(){
   var h='<div class="rep">'+repHead("SMD Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Current month · "+esc(monShort(S.month))+" · Rolling 12: "+esc(monShort(M.r12_from))+" – "+esc(monShort(S.month))+" · "+esc(M.variant||"SMD Base")+"</span></div>";
   h+=grid({tab:"smd",cols:cols,groups:groups,head2:'<th class="nm"></th><th></th><th colspan="5" class="gm">Current month · '+esc(mon)+'</th><th colspan="5" class="g12">Rolling 12 months</th>'});
   var C=M.cutoffs||{};
-  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not in that top '+top+'. Blank = on the team list but not on this bulletin, or (Pers) outside the Personal top '+top+'. Pers rec / Pers prod = Personal bulletin; Base rec / Base pts / Lic = SMD Base bulletin. Each box is one EMD\'s team; the bold row is the leader. Harpreet and Sunchandan are filled from their own Points and Recruits reports when outside the top '+top+'.'+
+  h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not in that top '+top+'. Blank = on the team list but not on this bulletin, or (Pers) outside the Personal top '+top+'. Pers rec / Pers prod = Personal bulletin; Base rec / Base pts / Lic = SMD Base bulletin. Each box is one EMD\'s team; the bold row is the leader. '+esc(baseFn())+' and '+esc(superFn())+' are filled from their own Points and Recruits reports when outside the top '+top+'.'+
     (C.pts_m!=null?" #"+top+" cutoff: base rec "+esc(lbN(C.rec_m,"rec"))+" / "+esc(lbN(C.rec_12,"rec"))+" · base pts "+esc(lbN(C.pts_m,"pts"))+" / "+esc(lbN(C.pts_12,"pts"))+" · lic "+esc(lbN(C.lic_m,"lic"))+" / "+esc(lbN(C.lic_12,"lic"))+" (month / 12 mo).":"")+" Source: "+esc(M.source||"")+".</p></div>";
   $("main").innerHTML=h;}
 // ---------- 2. MD ----------
@@ -353,8 +355,8 @@ function battle(M,rows){
   var sys=row("Recruits",H.brec,Su.brec)+row("Production (points)",H.bpts,Su.bpts,1)+row("Licences",lic.base,lic.superbase);
   var sw=wins;wins={a:0,b:0};
   var sb=row("Recruits",sub.base.rec,sub.superbase.rec)+row("Production (points)",sub.base.pts,sub.superbase.pts,1)+row("Licences",sub.base.lic,sub.superbase.lic);
-  function score(w){return w.a>w.b?"Harpreet's base leads "+w.a+"–"+w.b:w.b>w.a?"Sunchandan's base leads "+w.b+"–"+w.a:"All square "+w.a+"–"+w.b;}
-  return '<div class="battle"><div class="bt-top"><div class="bt-team a"><span class="bt-k">SMD Base</span><b>HARPREET\'S<br>BASE</b></div><div class="bt-vs">VS</div><div class="bt-team b"><span class="bt-k">SMD Base</span><b>SUNCHANDAN\'S<br>BASE</b></div></div>'+
+  function score(w){return w.a>w.b?baseFn()+"'s base leads "+w.a+"–"+w.b:w.b>w.a?superFn()+"'s base leads "+w.b+"–"+w.a:"All square "+w.a+"–"+w.b;}
+  return '<div class="battle"><div class="bt-top"><div class="bt-team a"><span class="bt-k">SMD Base</span><b>'+esc(baseFn().toUpperCase())+'\'S<br>BASE</b></div><div class="bt-vs">VS</div><div class="bt-team b"><span class="bt-k">SMD Base</span><b>'+esc(superFn().toUpperCase())+'\'S<br>BASE</b></div></div>'+
     '<div class="bt-motto">Build your base. Become the next SMD. 🚀</div>'+
     '<div class="bt-sec sys"><div class="bt-h"><span class="bt-tag">✔ On system</span> <small>MyWFG'+(oa?" · as of "+oa:"")+'</small><span class="bt-sc">'+(M?score(sw):"")+'</span></div>'+sys+'</div>'+
     '<div class="bt-sec subm"><div class="bt-h"><span class="bt-tag">✎ Submitted</span> <small>typed on the Goals tab</small><span class="bt-sc">'+(anySub?score(wins):"Nothing submitted yet")+'</span></div>'+sb+'</div>'+
@@ -384,7 +386,7 @@ function rTeam(){
   h+=grid({tab:"team",cols:cols,groups:[g],head2:'<th class="nm"></th><th colspan="3" class="gm">Current month · '+esc(mon)+'</th><th colspan="3" class="g12">Last 12 months</th><th colspan="4"></th>'});
   var LN=D.lic_note||{};
   var PS=(M&&M.pts_src)||{},stale=Object.keys(PS).filter(function(k){return PS[k].stale;}).length;
-  h+='<p class="note">Every number here comes from Harpreet\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; Harpreet\'s and Sunchandan\'s month comes from their own Points and Recruits reports. <b>Licences in team</b> = new licences (MyWFG Downline Status) of the person and everyone in their team (people they recruited, their recruits\' recruits, and anyone whose Upline MD they are); Harpreet = his base, Sunchandan = his super base. Counted since '+esc(LN.tracked_from||"")+' (people licensed before then show ✓ but are not counted as new).</p></div>';
+  h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. <b>Licences in team</b> = new licences (MyWFG Downline Status) of the person and everyone in their team (people they recruited, their recruits\' recruits, and anyone whose Upline MD they are); '+esc(baseFn())+' = his base, '+esc(superFn())+' = his super base. Counted since '+esc(LN.tracked_from||"")+' (people licensed before then show ✓ but are not counted as new).</p></div>';
   $("main").innerHTML=h;}
 // ---------- 4. Goals vs Results: one editable grid of all licensed people ----------
 function draftN(){var n=0;Object.keys(S.draft).forEach(function(k){if(Object.keys(S.draft[k]).length)n++;});return n;}
@@ -413,7 +415,7 @@ function rGoals(){
   var groups=[["base","Baseshop · licensed"],["superbase","Super base · licensed"]].map(function(t){var rs=people.filter(function(p){return p.team===t[0];}).map(mkRow);return {title:esc(t[1])+"<small>"+rs.length+" people</small>",rows:rs};});
   var h='<div class="rep">'+repHead("Goals vs Results")+'<div class="rt">'+monthPick(ms)+"<span>Goal, submitted and on system (MyWFG) · everyone sees everyone</span></div>";
   h+=grid({tab:"goals",cols:cols,groups:groups});
-  h+='<p class="note">Type straight into the boxes, then tap <b>Save goals</b> once (everything changed is saved together). <b>Goal</b> = this month\'s target. <b>Submitted</b> = what you have submitted this month that may not be on MyWFG yet (work out your own points). <b>On system</b> = Harpreet\'s own MyWFG reports: personal recruits = Custom Reports Total Personal Recruits (Entire Hierarchy), personal production = Custom Reports Total Personal Net Points (Entire Hierarchy), licences = new licences in that person\'s team from Downline Status (same as Our Team). <b>Licences Submitted</b> = licences you know of that are not on MyWFG yet. Everyone sees everyone.</p></div>';
+  h+='<p class="note">Type straight into the boxes, then tap <b>Save goals</b> once (everything changed is saved together). <b>Goal</b> = this month\'s target. <b>Submitted</b> = what you have submitted this month that may not be on MyWFG yet (work out your own points). <b>On system</b> = '+esc(baseFn())+'\'s own MyWFG reports: personal recruits = Custom Reports Total Personal Recruits (Entire Hierarchy), personal production = Custom Reports Total Personal Net Points (Entire Hierarchy), licences = new licences in that person\'s team from Downline Status (same as Our Team). <b>Licences Submitted</b> = licences you know of that are not on MyWFG yet. Everyone sees everyone.</p></div>';
   $("main").innerHTML=h;}
 function saveBar(){var n=S.tab==="goals"?draftN():S.tab==="att"?adraftN():0,att=S.tab==="att";
   $("savebar").innerHTML=n?'<div class="savebar"><div><b>'+n+"</b> "+(n===1?"person":"people")+' changed <button class="btn" id="gSave">'+(att?"Save attendance":"Save goals")+'</button><button class="btn2" id="gUndo">Undo</button></div></div>':"";
@@ -448,13 +450,13 @@ function rAtt(){
   if(S.attMD&&!mds[S.attMD])S.attMD="";
   var shown=lics.filter(function(p){return (!S.attMD||(p.md||NOMD)===S.attMD)&&(!S.attBase||(S.attBase==="superbase"?p.team==="superbase":p.team!=="superbase"));});
   var tot={n:0,a:0,ti:0,ta:0},groups=[];
-  [["base","Harpreet's base · licensed"],["superbase","Sunchandan's base · licensed"]].forEach(function(sec){
+  [["base",baseFn()+"'s base · licensed"],["superbase",superFn()+"'s base · licensed"]].forEach(function(sec){
     var rs=shown.filter(function(p){return sec[0]==="superbase"?p.team==="superbase":p.team!=="superbase";}).map(function(p){return {p:p,name:p.name,at:num(p.id,"at"),ti:num(p.id,"ti"),ta:num(p.id,"ta"),_cls:""};});
     if(!rs.length)return;var a=0,ti=0,ta=0;rs.forEach(function(r){a+=r.at===1?1:0;ti+=r.ti||0;ta+=r.ta||0;});tot.n+=rs.length;tot.a+=a;tot.ti+=ti;tot.ta+=ta;
     groups.push({title:esc(sec[1])+"<small>"+rs.length+" people · attended "+a+" · team invited "+ti+" · team attended "+ta+"</small>",rows:rs});});
   if(!groups.length)groups.push({title:"No licensed people match these filters",rows:[],keepEmpty:true,emptyMsg:"Pick All in one of the filters."});
   var fm='<select class="pick" id="pMD" aria-label="Filter by Upline MD"><option value="">Upline MD: All</option>'+mdList.map(function(m){var n=lics.filter(function(p){return (p.md||NOMD)===m;}).length;return '<option value="'+esc(m)+'"'+(m===S.attMD?" selected":"")+">"+esc(m)+" · "+n+"</option>";}).join("")+"</select>";
-  var fb='<select class="pick" id="pB" aria-label="Filter by SMD base">'+[["","SMD base: All"],["base","Harpreet's base"],["superbase","Sunchandan's base"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(S.attBase||"")?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";
+  var fb='<select class="pick" id="pB" aria-label="Filter by SMD base">'+[["","SMD base: All"],["base",baseFn()+"'s base"],["superbase",superFn()+"'s base"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(S.attBase||"")?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";
   var filt=S.attMD||S.attBase;
   var sum='<div class="attsum"><b>'+(filt?"Showing":"Everyone")+":</b> "+tot.n+" licensed · attended <b>"+tot.a+"</b> · team invited <b>"+tot.ti+"</b> · team attended <b>"+tot.ta+"</b>"+(filt?' <button class="btn2" id="pClr">Clear filters ✕</button>':"")+"</div>";
   var tp='<select class="pick" id="pT" aria-label="Training type">'+(D.att_types||[]).map(function(t){return '<option value="'+t.id+'"'+(t.id===S.attType?" selected":"")+">"+esc(t.label)+"</option>";}).join("")+"</select>";
@@ -463,7 +465,7 @@ function rAtt(){
   var h='<div class="rep">'+repHead("Baseshop Attendance")+'<div class="rt">'+monthPick(ms)+tp+dp+(TY.time?"<span>"+esc(TY.time)+"</span>":"")+"</div>";
   h+='<div class="rt attf">'+fm+fb+"</div>"+sum;
   h+=grid({tab:"att",cols:cols,groups:groups});
-  h+='<p class="note">Pick the training and the date, find your name and type: <b>Attended</b> 1 if you were there (0 if not), <b>Team Invited</b> how many people from your team you invited, <b>Team Attended</b> how many of them came. Then tap <b>Save attendance</b> once. Use <b>Upline MD</b> to see only one MD\'s licensed people (so each MD can manage their own), and <b>SMD base</b> to see Harpreet\'s or Sunchandan\'s base; the totals follow the filters. Everyone sees everyone.</p></div>';
+  h+='<p class="note">Pick the training and the date, find your name and type: <b>Attended</b> 1 if you were there (0 if not), <b>Team Invited</b> how many people from your team you invited, <b>Team Attended</b> how many of them came. Then tap <b>Save attendance</b> once. Use <b>Upline MD</b> to see only one MD\'s licensed people (so each MD can manage their own), and <b>SMD base</b> to see '+esc(baseFn())+'\'s or '+esc(superFn())+'\'s base; the totals follow the filters. Everyone sees everyone.</p></div>';
   $("main").innerHTML=h;
   function chg(f){return function(){if(adraftN()&&!confirm("You have unsaved attendance numbers. Switch anyway and drop them?")){render();return;}S.adraft={};f(this.value);render();};}
   $("pT").onchange=chg(function(v){S.attType=v;S.attDate="";});
