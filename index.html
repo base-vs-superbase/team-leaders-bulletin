@@ -156,7 +156,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-12";
+var APP_VERSION="2026.11.27-13";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -322,7 +322,7 @@ function rAssoc(){
   if(ms.indexOf(S.month)<0)S.month=ms[0];var M=D.months[S.month].assoc,top=M.pers_top||500,mon=MON[+S.month.slice(5)-1],miss=M.missing||[];
   $("sub").textContent="MyWFG Leaders Bulletin · Personal · Associates (TA / A / SA) · Top "+top+" Canada · by Upline EMD";
   var cols=[{k:"name",h:"Name",lab:"Name",nm:1,alpha:1,filter:1,fv:function(r){return r.upline;},order:leaderOrder(),v:function(r){return r.name;},
-      html:function(r){var sm=[];if(S.asRank)sm.push(r.upline);if(r.off_list)sm.push("not on the Personal top "+top);if(r.src)sm.push("filled from team reports");return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
+      html:function(r){var sm=[];if(S.asRank)sm.push(r.upline);if(r.src)sm.push("from team reports");else if(r.off_list)sm.push("not on the Personal top "+top);return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
       extraItems:function(){return '<div class="mh">Layout</div><button data-a="x" data-k="name" data-v="group" class="'+(S.asRank?"":"on")+'">Boxes by Upline EMD</button><button data-a="x" data-k="name" data-v="rank" class="'+(S.asRank?"on":"")+'">One ranking (everyone)</button>';},
       extra:function(v){S.asRank=v==="rank";}},
     {k:"upline",h:"Upline<br>EMD",lab:"Upline EMD",alpha:1,filter:1,order:leaderOrder(),hide:!S.asRank,v:function(r){return r.upline;},html:function(r){return '<span style="font-size:11px">'+esc(r.upline)+"</span>";}},
@@ -339,7 +339,7 @@ function rAssoc(){
   var TF=M.team_fill||{};
   var NM={pts_m:"Base pts (month)",rec_m:"Base rec (month)",lic_m:"Lic (month)",pts_12:"Base pts (12 mo)",rec_12:"Base rec (12 mo)",lic_12:"Lic (12 mo)",ppts_m:"Pers prod (month)",prec_m:"Pers rec (month)",ppts_12:"Pers prod (12 mo)",prec_12:"Pers rec (12 mo)"};
   var h='<div class="rep">'+repHead("Associate Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Current month · "+esc(monShort(S.month))+" · Rolling 12: "+esc(monShort(M.r12_from))+" – "+esc(monShort(S.month))+" · Personal bulletin, associates</span></div>";
-  h+=M.pending?'<div class="empty">Associate numbers will appear after the next morning refresh.</div>':grid({tab:"md",cols:cols,groups:groups,head2:'<th class="nm"></th>'+(S.asRank?"<th></th>":"")+'<th></th><th colspan="2" class="gm">Current month · '+esc(mon)+'</th><th colspan="2" class="g12">Rolling 12 months</th>'});
+  h+=M.pending?'<div class="empty">Associate numbers will appear after the next morning refresh.</div>':grid({tab:"assoc",cols:cols,groups:groups,head2:'<th class="nm"></th>'+(S.asRank?"<th></th>":"")+'<th></th><th colspan="2" class="gm">Current month · '+esc(mon)+'</th><th colspan="2" class="g12">Rolling 12 months</th>'});
   h+='<p class="note"><b>How to read:</b> value with its Company rank (#n). <b>—</b> = not on that bulletin (outside the Personal top '+top+'). Associates = Title Level TA, A or SA on the MyWFG Personal bulletin (every title competes there, this tab shows only associates), for the teams of the leaders we follow; each box is one Upline EMD\'s associates. A maroon edge = our team. Tap <b>Name</b> to switch between boxes by EMD and one ranking. <b>Our team is always full:</b> our licensed associates (and any with numbers) are always listed; where they are outside the top '+top+' the number comes from our own MyWFG team reports (no rank, marked <i class="tr">rpt</i>: Custom Reports Total Personal Recruits / Net Points'+(M.as_of?", as of "+esc(M.as_of):"")+').'+
     (miss.length?" <b>Not pulled yet:</b> "+esc(miss.join(", "))+".":"")+" Source: "+esc(M.source||"")+".</p></div>";
   $("main").innerHTML=h;}
@@ -348,7 +348,7 @@ function rMD(){
   if(ms.indexOf(S.month)<0)S.month=ms[0];var M=D.months[S.month].md,top=M.md_top||500,mon=MON[+S.month.slice(5)-1],miss=M.missing||[];
   $("sub").textContent="MyWFG Leaders Bulletin · Marketing Director Base + Personal · Top "+top+" Canada · by Upline EMD";
   var cols=[{k:"name",h:"Name",lab:"Name",nm:1,alpha:1,filter:1,fv:function(r){return r.upline;},order:leaderOrder(),v:function(r){return r.name;},
-      html:function(r){var sm=[];if(S.mdRank)sm.push(r.upline);if(r.off_md_list)sm.push("not on the MD top "+top);if(r.src)sm.push("filled from team reports");return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
+      html:function(r){var sm=[];if(S.mdRank)sm.push(r.upline);if(r.src)sm.push("from team reports");else if(r.off_md_list)sm.push("not on the MD top "+top);return esc(r.name)+(r.ours?teamTag(r.ours):"")+(sm.length?"<small>"+esc(sm.join(" · "))+"</small>":"");},
       extraItems:function(){return '<div class="mh">Layout</div><button data-a="x" data-k="name" data-v="group" class="'+(S.mdRank?"":"on")+'">Boxes by Upline EMD</button><button data-a="x" data-k="name" data-v="rank" class="'+(S.mdRank?"on":"")+'">One ranking (everyone)</button>';},
       extra:function(v){S.mdRank=v==="rank";}},
     {k:"upline",h:"Upline<br>EMD",lab:"Upline EMD",alpha:1,filter:1,order:leaderOrder(),hide:!S.mdRank,v:function(r){return r.upline;},html:function(r){return '<span style="font-size:11px">'+esc(r.upline)+"</span>";}}];
@@ -394,7 +394,7 @@ function battle(M,rows){
 function rTeam(){
   var ms=allMonths().filter(function(m){return D.months[m]&&D.months[m].team||m===todayYMD().slice(0,7);});if(ms.indexOf(S.month)<0)S.month=D.month;
   var M=(D.months[S.month]||{}).team,pt=(M&&M.pers_top)||500,sub=submitted(S.month);
-  var pa=M&&(M.pts_as_of||M.as_of);$("sub").textContent="Everyone in our hierarchy, base and super base together"+(pa?" · MyWFG as of "+new Date(pa+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric"}):"");
+  var pa=M&&(M.pts_as_of||M.as_of);$("sub").textContent="Licensed people in our hierarchy, base and super base together"+(pa?" · MyWFG as of "+new Date(pa+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric"}):"");
   var rows=roster().map(function(p){var s=sysRow(S.month,p.id)||{};
     return {p:p,s:s,name:p.name,prec:s.prec,prec_12:s.prec_12,ppts:s.ppts,ppts_12:s.ppts_12,lic_m:s.lic_m,lic_12:s.lic_12,_cls:""};});
   var h='<div class="rep">'+repHead("Our Team Leaders Bulletin")+'<div class="rt">'+monthPick(ms)+"<span>Base vs base · then everyone, current month vs 12 months</span></div>";
