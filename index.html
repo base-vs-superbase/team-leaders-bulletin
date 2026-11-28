@@ -155,7 +155,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-14";
+var APP_VERSION="2026.11.27-15";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -163,11 +163,10 @@ var TABS=[
  {id:"md",label:"MD",title:"MD Leaders Bulletin",icon:'<path d="M3 20h18v2H3zM5 10h3v8H5zm5-5h4v13h-4zm6 3h3v10h-3z"/>'},
  {id:"smd",label:"SMD",title:"SMD Leaders Bulletin",icon:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>'},
  {id:"team",label:"Our Team",title:"Our Team Leaders Bulletin",icon:'<path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm8 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM2 19c0-3 3-5 6-5s6 2 6 5v1H2zm12.5-4.6c.5-.3 1-.4 1.5-.4 3 0 6 2 6 5v1h-6v-1c0-1.7-.6-3.3-1.5-4.6z"/>'},
- {id:"goals",label:"Goals",title:"Goals vs Results",icon:'<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4a6 6 0 1 1-6 6 6 6 0 0 1 6-6zm0 4a2 2 0 1 0 2 2 2 2 0 0 0-2-2z"/>'},
  {id:"att",label:"Attendance",title:"Baseshop Attendance",icon:'<path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm4.5 8.2L7.8 15.5l1.4-1.4 1.3 1.3 4.3-4.3 1.4 1.4z"/>'}
 ];
-var S={tab:(location.hash||"#assoc").slice(1),month:null,sort:{assoc:{k:"ppts_m",d:-1},smd:null,md:{k:"pts_m",d:-1},team:{k:"ppts",d:-1},goals:{k:"name",d:1},att:null},filt:{assoc:{},smd:{},md:{},team:{},goals:{},att:{}},
-  mdRank:false,teamAll:false,attType:"tue",attDate:"",draft:{},adraft:{},attMD:"",attBase:"",openR:null};
+var S={tab:(function(){var t=(location.hash||"#assoc").slice(1);return t==="goals"?"assoc":t;})(),month:null,sort:{assoc:{k:"ppts_m",d:-1},smd:null,md:{k:"pts_m",d:-1},team:{k:"ppts",d:-1},att:null},filt:{assoc:{},smd:{},md:{},team:{},att:{}},
+  mdRank:false,teamAll:false,attType:"tue",attDate:"",adraft:{},attMD:"",attBase:"",openR:null};
 var D=null,E={_rev:0,goals:{},results:{},att:{}},PEND=ls("pend")||{goals:{},results:{},att:{}},SAVE={busy:false,msg:"",err:false},CUR=null;
 function $(id){return document.getElementById(id);}
 function ls(k,v){try{if(arguments.length===1){var x=localStorage.getItem(LS+k);return x?JSON.parse(x):null;}localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){return null;}}
@@ -195,7 +194,7 @@ function save(){if(SAVE.busy){save.again=true;return;}if(!pendCount())return;SAV
         var miss=0;["goals","results","att"].forEach(function(k){Object.keys(snap[k]).forEach(function(id){var c=(chk[k]||{})[id];if(!c||(+c.t||0)<(+snap[k][id].t||0))miss++;else if(PEND[k][id]&&PEND[k][id].t===snap[k][id].t)delete PEND[k][id];});});
         E=chk;ls("entries",E);ls("pend",PEND);if(miss&&round<4)return attempt();if(miss)throw new Error("not confirmed");});});}
   attempt().then(function(){SAVE.msg="✓ Saved for everyone "+new Date().toLocaleTimeString("en-CA",{timeZone:TZ,hour:"numeric",minute:"2-digit"})+" EST";SAVE.err=false;},function(e){SAVE.msg="Not saved yet, will retry";SAVE.err=true;setTimeout(save,15000);})
-  .then(function(){SAVE.busy=false;status();if(save.again){save.again=false;save();}if((S.tab!=="goals"&&S.tab!=="att")||!document.activeElement||document.activeElement.tagName!=="INPUT")render();});}
+  .then(function(){SAVE.busy=false;status();if(save.again){save.again=false;save();}if(S.tab!=="att"||!document.activeElement||document.activeElement.tagName!=="INPUT")render();});}
 function status(){var u=D&&D.updated?new Date(D.updated).toLocaleString("en-CA",{timeZone:TZ,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" EST":"";
   $("st").innerHTML=SAVE.msg?'<span class="'+(SAVE.err?"err":"ok")+'">'+esc(SAVE.msg)+"</span>":(u?"Updated "+esc(u):"Loading…");}
 function load(){$("st").textContent="Loading…";
@@ -288,7 +287,7 @@ function render(){
   $("nav").innerHTML=TABS.map(function(t){return '<button type="button" data-t="'+t.id+'" class="'+(t.id===S.tab?"on":"")+'"><svg viewBox="0 0 24 24">'+t.icon+"</svg>"+esc(t.label)+"</button>";}).join("");
   $("h1").textContent=T.title;$("crumbT").textContent=T.title;document.title=T.title+" - Team Competition";
   if(!D)return;
-  ({assoc:rAssoc,smd:rSMD,md:rMD,team:rTeam,goals:rGoals,att:rAtt})[S.tab]();bindMonth();saveBar();
+  ({assoc:rAssoc,smd:rSMD,md:rMD,team:rTeam,att:rAtt})[S.tab]();bindMonth();saveBar();
 }
 function lbN(v,f){if(v===null||v===undefined||v==="")return null;v=+v;if(isNaN(v))return null;if(f.indexOf("pts")<0)return String(Math.round(v));var a=Math.abs(v);
   return a>=1e6?(v/1e6).toFixed(2)+"M":a>=1e5?Math.round(v/1e3)+"K":a>=1e4?(v/1e3).toFixed(1)+"K":Math.round(v).toLocaleString("en-US");}
@@ -386,8 +385,8 @@ function battle(M,rows){
   return '<div class="battle"><div class="bt-top"><div class="bt-team a"><span class="bt-k">SMD Base</span><b>'+esc(baseFn().toUpperCase())+'\'S<br>BASE</b></div><div class="bt-vs">VS</div><div class="bt-team b"><span class="bt-k">SMD Base</span><b>'+esc(superFn().toUpperCase())+'\'S<br>BASE</b></div></div>'+
     '<div class="bt-motto">Build your base. Become the next SMD. 🚀</div>'+
     '<div class="bt-sec sys"><div class="bt-h"><span class="bt-tag">✔ On system</span> <small>MyWFG'+(oa?" · as of "+oa:"")+'</small><span class="bt-sc">'+(M?score(sw):"")+'</span></div>'+sys+'</div>'+
-    '<div class="bt-sec subm"><div class="bt-h"><span class="bt-tag">✎ Submitted</span> <small>typed on the Goals tab</small><span class="bt-sc">'+(anySub?score(wins):"Nothing submitted yet")+'</span></div>'+sb+'</div>'+
-    '<div class="bt-note">'+esc(monShort(S.month))+' · On system recruits and points = SMD Base from each SMD\'s own Points and Recruits report ('+esc(firstName(baseSmd().name)+' '+baseSmd().id+', '+firstName(superSmd().name)+' '+superSmd().id)+'); licences = new licences in each SMD\'s base from MyWFG Downline Status. Submitted = sum of the Goals tab boxes for each base.</div></div>';}
+    '<div class="bt-sec subm"><div class="bt-h"><span class="bt-tag">✎ Submitted</span> <small>already saved</small><span class="bt-sc">'+(anySub?score(wins):"Nothing submitted yet")+'</span></div>'+sb+'</div>'+
+    '<div class="bt-note">'+esc(monShort(S.month))+' · On system recruits and points = SMD Base from each SMD\'s own Points and Recruits report ('+esc(firstName(baseSmd().name)+' '+baseSmd().id+', '+firstName(superSmd().name)+' '+superSmd().id)+'); licences = new licences in each SMD\'s base from MyWFG Downline Status. Submitted = saved submitted totals for each base.</div></div>';}
 function rTeam(){
   var ms=allMonths().filter(function(m){return D.months[m]&&D.months[m].team||m===todayYMD().slice(0,7);});if(ms.indexOf(S.month)<0)S.month=D.month;
   var M=(D.months[S.month]||{}).team,pt=(M&&M.pers_top)||500,sub=submitted(S.month);
@@ -413,43 +412,9 @@ function rTeam(){
   var PS=(M&&M.pts_src)||{},stale=Object.keys(PS).filter(function(k){return PS[k].stale;}).length;
   h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. Only licensed people are listed (MyWFG Downline Status, Life and/or Securities Registered) ('+list.length+').</p></div>';
   $("main").innerHTML=h;}
-// ---------- 4. Goals vs Results: one editable grid of all licensed people ----------
-function draftN(){var n=0;Object.keys(S.draft).forEach(function(k){if(Object.keys(S.draft[k]).length)n++;});return n;}
-function gval(pid,f){var d=S.draft[pid];if(d&&f in d)return d[f];var g=goal(S.month,pid);return g&&g[f]!=null?String(g[f]):"";}
-function rGoals(){
-  var ms=allMonths();if(ms.indexOf(S.month)<0)S.month=D.month;var ym=S.month;
-  $("sub").textContent="Every licensed person · type in the boxes, then Save";
-  var people=roster().filter(function(p){return p.lic&&!p.extra;});
-  function mkRow(p){var s=sysRow(ym,p.id)||{};
-    return {p:p,s:s,name:p.name,gr:num(p.id,"rec"),sr:num(p.id,"srec"),gp:num(p.id,"pts"),sp:num(p.id,"spts"),sl:num(p.id,"slic"),sys_rec:s.prec,sys_pts:s.ppts,sys_lic:s.lic_m,_cls:""};}
-  function num(pid,f){var v=gval(pid,f);return v===""?null:+v;}
-  function inp(pid,f,lab){var d=S.draft[pid],ch=d&&f in d;return '<input class="gi'+(ch?" ch":"")+'" type="number" inputmode="numeric" data-g="'+esc(pid)+'" data-f="'+f+'" value="'+esc(gval(pid,f))+'" aria-label="'+lab+'">';}
-  function pc(v,g){if(!g||v==null)return "";return '<small>'+Math.round(100*v/g)+'% of goal</small>';}
-  var hasT=!!(D.months[ym]&&D.months[ym].team);
-  function sys(v,g,f){if(!hasT||v==null)return "";return (v?"<b>"+(f?fmt(v):v)+"</b>":"0")+pc(v,g);}
-  var cols=[{k:"name",h:"Name",lab:"Name",nm:1,alpha:1,v:function(r){return r.name;},html:function(r){return esc(r.name)+(r.p.title?'<small>'+esc(r.p.title)+"</small>":"");}},
-    {k:"gr",h:"Pers Recruits<br>Goal",lab:"Personal Recruits Goal",cls:"c gs",v:function(r){return r.gr;},html:function(r){return inp(r.p.id,"rec","Personal recruits goal");}},
-    {k:"sr",h:"Pers Recruits<br>Submitted",lab:"Personal Recruits Submitted",cls:"c",v:function(r){return r.sr;},html:function(r){return inp(r.p.id,"srec","Personal recruits submitted")+pc(r.sr,r.gr);}},
-    {k:"sys_rec",h:"Pers Recruits<br>On system",lab:"Personal Recruits On system",cls:"n",v:function(r){return r.sys_rec;},html:function(r){return sys(r.sys_rec,r.gr);}},
-    {k:"gp",h:"Pers Production<br>Goal (pts)",lab:"Personal Production Goal (points)",cls:"c gs",v:function(r){return r.gp;},html:function(r){return inp(r.p.id,"pts","Personal production goal, points");}},
-    {k:"sp",h:"Pers Production<br>Submitted (pts)",lab:"Personal Production Submitted (points)",cls:"c",v:function(r){return r.sp;},html:function(r){return inp(r.p.id,"spts","Personal production submitted, points")+pc(r.sp,r.gp);}},
-    {k:"sys_pts",h:"Pers Production<br>On system",lab:"Personal Production On system (points)",cls:"n",v:function(r){return r.sys_pts;},html:function(r){return sys(r.sys_pts,r.gp,1);}},
-    {k:"sys_lic",h:"Licences<br>On system",lab:"Licences On system (month)",cls:"n gs",v:function(r){return r.sys_lic;},html:function(r){return hasT&&r.sys_lic!=null?(r.sys_lic?"<b>"+r.sys_lic+"</b>":"0"):"";}},
-    {k:"sl",h:"Licences<br>Submitted",lab:"Licences Submitted",cls:"c",v:function(r){return r.sl;},html:function(r){return inp(r.p.id,"slic","Licences submitted");}}
-  ];
-  var groups=[["base","Baseshop · licensed"],["superbase","Super base · licensed"]].map(function(t){var rs=people.filter(function(p){return p.team===t[0];}).map(mkRow);return {title:esc(t[1])+"<small>"+rs.length+" people</small>",rows:rs};});
-  var h='<div class="rep">'+repHead("Goals vs Results")+'<div class="rt">'+monthPick(ms)+"<span>Goal, submitted and on system (MyWFG) · everyone sees everyone</span></div>";
-  h+=grid({tab:"goals",cols:cols,groups:groups});
-  h+='<p class="note">Type straight into the boxes, then tap <b>Save goals</b> once (everything changed is saved together). <b>Goal</b> = this month\'s target. <b>Submitted</b> = what you have submitted this month that may not be on MyWFG yet (work out your own points). <b>On system</b> = '+esc(baseFn())+'\'s own MyWFG reports: personal recruits = Custom Reports Total Personal Recruits (Entire Hierarchy), personal production = Custom Reports Total Personal Net Points (Entire Hierarchy), licences = new licences in that person\'s team from Downline Status (same as Our Team). <b>Licences Submitted</b> = licences you know of that are not on MyWFG yet. Everyone sees everyone.</p></div>';
-  $("main").innerHTML=h;}
-function saveBar(){var n=S.tab==="goals"?draftN():S.tab==="att"?adraftN():0,att=S.tab==="att";
-  $("savebar").innerHTML=n?'<div class="savebar"><div><b>'+n+"</b> "+(n===1?"person":"people")+' changed <button class="btn" id="gSave">'+(att?"Save attendance":"Save goals")+'</button><button class="btn2" id="gUndo">Undo</button></div></div>':"";
-  if(n){$("gSave").onclick=att?saveAtt:saveGoals;$("gUndo").onclick=function(){if(att)S.adraft={};else S.draft={};render();};}}
-var F5=["rec","srec","pts","spts","slic"];
-function saveGoals(){var ym=S.month;Object.keys(S.draft).forEach(function(pid){var d=S.draft[pid];if(!Object.keys(d).length)return;var g=goal(ym,pid)||{},o={pid:pid,ym:ym};F5.forEach(function(f){o[f]=g[f]!=null?g[f]:null;});
-    F5.forEach(function(f){if(f in d)o[f]=d[f]===""?null:Math.round(+d[f]||0);if(o[f]!=null&&f!=="spts"&&o[f]<0)o[f]=0;});PEND.goals[ym+"|"+pid]=Object.assign(o,{t:Date.now()});});
-  ls("pend",PEND);S.draft={};SAVE.msg="Saving…";SAVE.err=false;status();save();render();}
-// ---------- 5. Attendance: licensed people type numbers (attended 1/0, team invited, team attended) ----------
+function saveBar(){var n=S.tab==="att"?adraftN():0;
+  $("savebar").innerHTML=n?'<div class="savebar"><div><b>'+n+"</b> "+(n===1?"person":"people")+' changed <button class="btn" id="gSave">Save attendance</button><button class="btn2" id="gUndo">Undo</button></div></div>':"";
+  if(n){$("gSave").onclick=saveAtt;$("gUndo").onclick=function(){S.adraft={};render();};}}
 function adraftN(){var n=0;Object.keys(S.adraft).forEach(function(k){if(Object.keys(S.adraft[k]).length)n++;});return n;}
 function sessionDates(ym,dow){var p=ym.split("-"),d=new Date(+p[0],+p[1]-1,1),out=[],today=todayYMD(),nx=false;
   while(d.getMonth()===+p[1]-1){if(d.getDay()===dow){var s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(s<=today)out.push(s);else if(!nx){out.push(s);nx=true;}}d.setDate(d.getDate()+1);}return out.reverse();}
@@ -500,8 +465,6 @@ function saveAtt(){Object.keys(S.adraft).forEach(function(pid){var d=S.adraft[pi
     PEND.att[akey(pid)]=Object.assign(o,{t:Date.now()});});
   ls("pend",PEND);S.adraft={};SAVE.msg="Saving…";SAVE.err=false;status();save();render();}
 // ---- delegated events ----
-$("main").addEventListener("input",function(e){var t=e.target;if(t.matches("input.gi")){var pid=t.getAttribute("data-g"),f=t.getAttribute("data-f"),d=S.draft[pid]||(S.draft[pid]={});
-  var g=goal(S.month,pid),orig=g&&g[f]!=null?String(g[f]):"";if(t.value===orig)delete d[f];else d[f]=t.value;t.classList.toggle("ch",f in d);saveBar();}});
 $("main").addEventListener("input",function(e){var t=e.target;if(t.matches("input.ai")){var pid=t.getAttribute("data-a"),f=t.getAttribute("data-f"),d=S.adraft[pid]||(S.adraft[pid]={});
   var g=arec(pid),orig=g&&g[f]!=null?String(g[f]):"";if(t.value===orig)delete d[f];else d[f]=t.value;t.classList.toggle("ch",f in d);saveBar();}});
 $("main").addEventListener("click",function(e){var b;
@@ -510,10 +473,10 @@ $("main").addEventListener("click",function(e){var b;
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.tab=b.getAttribute("data-t");history.replaceState(null,"","#"+S.tab);window.scrollTo(0,0);render();});
 $("refresh").onclick=function(){load();};
 window.addEventListener("hashchange",function(){S.tab=location.hash.slice(1)||"assoc";render();});
-window.addEventListener("beforeunload",function(e){if(draftN()||adraftN()){e.preventDefault();e.returnValue="";}});
+window.addEventListener("beforeunload",function(e){if(adraftN()){e.preventDefault();e.returnValue="";}});
 D=ls("data");var e0=ls("entries");if(e0)E=e0;if(D){S.month=D.month;render();status();}else render();
 load();
-setInterval(function(){if(!document.hidden&&!SAVE.busy&&!draftN()&&!adraftN())load();},5*60*1000);
+setInterval(function(){if(!document.hidden&&!SAVE.busy&&!adraftN())load();},5*60*1000);
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v&&j.v!==APP_VERSION){var g="tlb-upd:"+j.v;try{if(!sessionStorage.getItem(g)){sessionStorage.setItem(g,"1");location.reload();}}catch(e){}}}).catch(function(){});
 })();
 </script>
