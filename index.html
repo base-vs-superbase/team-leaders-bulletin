@@ -94,7 +94,7 @@ b.no{display:inline-block;min-width:20px;color:#777;font:600 11px Montserrat}
 .hh-tbl .lead{display:inline-block;margin-left:3px;font:600 8px/11px Montserrat,sans-serif;letter-spacing:.3px;text-transform:uppercase;background:#eef8ee;color:#1b7a32;border:1px solid #b7e0bc;padding:0 3px;vertical-align:middle}
 .hh-card.a .hh-tbl .lead{background:#fdecef;color:#9b1c31;border-color:#f3c5cc}
 .hh-card.b .hh-tbl .lead{background:#e8f2fb;color:#175a92;border-color:#bdd3ea}
-@media(max-width:700px){.hh{grid-template-columns:1fr;gap:0}.hh-name{font-size:13px;padding:6px 8px}.hh-body{padding:6px 8px 8px}.hh-tbl td{font-size:13px;padding:3px 4px}.hh-tbl td.lab{font-size:11px}.hh-vs{width:24px;height:24px;font-size:9px;line-height:24px;margin:-8px auto}}
+@media(max-width:700px){.hh{grid-template-columns:1fr;gap:0}.hh-name{font-size:12px;padding:4px 6px}.hh-meta{display:none}.hh-body{padding:4px 6px 5px}.hh-tbl td{font-size:12px;padding:1px 3px}.hh-tbl td.lab{font-size:10px}.hh-tbl th{padding:0 2px 2px}.hh-vs{width:22px;height:22px;font-size:8px;line-height:22px;margin:-6px auto}}
 .champs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .champ{flex:1 1 210px;border:1px solid #ddd;border-top:4px solid var(--maroon);padding:8px 10px;background:#fff}
 .champ .k{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#777}
@@ -176,7 +176,7 @@ input.si.ch{border-color:var(--maroon2);background:#fff6f7}
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-19";
+var APP_VERSION="2026.11.27-20";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -194,6 +194,8 @@ function $(id){return document.getElementById(id);}
 function ls(k,v){try{if(arguments.length===1){var x=localStorage.getItem(LS+k);return x?JSON.parse(x):null;}localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){return null;}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function fmt(n){return n==null?"":Number(n).toLocaleString("en-CA");}
+function money(n){return n==null||n===""?"":"$"+Number(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function r2(n){return Math.round((+n||0)*100)/100;}
 function todayYMD(){return new Date().toLocaleDateString("en-CA",{timeZone:TZ});}
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function monthLabel(ym){var p=String(ym||"").split("-");return p.length>1?new Date(+p[0],+p[1]-1,1).toLocaleDateString("en-CA",{month:"long",year:"numeric"}):"";}
@@ -405,16 +407,19 @@ function battle(M){
   var tm={};roster().forEach(function(p){tm[p.id]=p.team==="superbase"?"superbase":"base";});
   var sub={base:{pts:0,n:0},superbase:{pts:0,n:0}},anySub=false,sm=submitted(S.month);
   Object.keys(sm).forEach(function(pid){if(!tm[pid])return;var x=sub[tm[pid]],v=sm[pid];if(v.pts||v.n)anySub=true;x.pts+=v.pts||0;x.n+=v.n||0;});
+  var cf={base:{m:0,y:0},superbase:{m:0,y:0}};
+  roster().forEach(function(p){if(!p.dl)return;var t=tm[p.id],s=sysRow(S.month,p.id)||{};cf[t].m+=+s.cf||0;cf[t].y+=+s.cf_12||0;});
   var mon=MON[+S.month.slice(5)-1],SM=D.months[S.month]&&D.months[S.month].smd,r12=SM&&SM.r12_from?monShort(SM.r12_from)+"–"+monShort(S.month):"12 mo";
   var oa=M&&(M.pts_as_of||M.as_of)?new Date((M.pts_as_of||M.as_of)+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric"}):"";
   var metrics=[
     {lab:"Recruits",a:H.brec,b:Su.brec,a12:Hb.rec_12,b12:Sb.rec_12},
     {lab:"Production",a:H.bpts,b:Su.bpts,a12:Hb.pts_12,b12:Sb.pts_12,pts:1},
+    {lab:"Cash flow",a:r2(cf.base.m),b:r2(cf.superbase.m),a12:r2(cf.base.y),b12:r2(cf.superbase.y),cash:1},
     {lab:"Licences",a:H.lic_m,b:Su.lic_m,a12:Hb.lic_12,b12:Sb.lic_12},
     {lab:"Submitted pts",a:sub.base.pts,b:sub.superbase.pts,a12:null,b12:null,pts:1},
     {lab:"Cases",a:sub.base.n,b:sub.superbase.n,a12:null,b12:null}
   ];
-  function cell(val,win,pts){if(val==null)return "<td>—</td>";return '<td class="'+(win?"win":"")+'">'+fmt(val)+(win?'<span class="lead">Leading</span>':"")+"</td>";}
+  function cell(val,win,m){if(val==null)return "<td>—</td>";return '<td class="'+(win?"win":"")+'">'+((m&&m.cash)?money(val):fmt(val))+(win?'<span class="lead">Leading</span>':"")+"</td>";}
   function card(side){
     var name=side==="a"?baseFn():superFn();
     var h='<div class="hh-card '+side+'"><div class="hh-name">'+esc(name)+"'s Base</div><div class=\"hh-body\">";
@@ -423,39 +428,40 @@ function battle(M){
     metrics.forEach(function(m){
       var v=side==="a"?m.a:m.b,o=side==="a"?m.b:m.a,v12=side==="a"?m.a12:m.b12,o12=side==="a"?m.b12:m.a12;
       var lead=v!=null&&o!=null&&v>o,lead12=v12!=null&&o12!=null&&v12>o12;
-      h+='<tr><td class="lab">'+m.lab+"</td>"+cell(v,lead,m.pts)+cell(v12,lead12,m.pts)+"</tr>";
+      h+='<tr><td class="lab">'+m.lab+"</td>"+cell(v,lead,m)+cell(v12,lead12,m)+"</tr>";
     });
     h+="</tbody></table></div></div>";
     return h;
   }
-  return '<div class="hh">'+card("a")+'<div class="hh-vs">VS</div>'+card("b")+"</div>"+
-    '<p class="note" style="margin:0 0 8px">Each card is that base only. Month recruits and production = that SMD\'s own Points and Recruits report. Rolling 12 and licences = the Leaders Bulletin. Submitted = this month on the Submitted tab.</p>';
+  return '<div class="hh">'+card("a")+'<div class="hh-vs">VS</div>'+card("b")+"</div>";
 }
 function rTeam(){
   var ms=allMonths().filter(function(m){return D.months[m]&&D.months[m].team||m===todayYMD().slice(0,7);});if(ms.indexOf(S.month)<0)S.month=D.month;
   var M=(D.months[S.month]||{}).team,pt=(M&&M.pers_top)||500,sub=submitted(S.month);
   var pa=M&&(M.pts_as_of||M.as_of);$("sub").textContent="Licensed people in our hierarchy, base and super base together"+(pa?" · MyWFG as of "+new Date(pa+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric"}):"");
   var rows=roster().map(function(p){var s=sysRow(S.month,p.id)||{};
-    return {p:p,s:s,name:p.name,prec:s.prec,prec_12:s.prec_12,ppts:s.ppts,ppts_12:s.ppts_12,lic_m:s.lic_m,lic_12:s.lic_12,_cls:""};});
+    return {p:p,s:s,name:p.name,prec:s.prec,prec_12:s.prec_12,ppts:s.ppts,ppts_12:s.ppts_12,cf:s.cf,cf_12:s.cf_12,lic_m:s.lic_m,lic_12:s.lic_12,_cls:""};});
   var fb='<select class="pick" id="pTB" aria-label="Filter by SMD base">'+[["","Team: All"],["base",baseFn()+"'s base"],["superbase",superFn()+"'s base"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(S.teamBase||"")?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";
   var h='<div class="rep">'+bar("Our Team",ms,fb,pa?"MyWFG as of "+esc(new Date(pa+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric"})):"");
   h+=battle(M);
   var list=rows.filter(function(r){return !!r.p.dl&&(!S.teamBase||(S.teamBase==="superbase"?r.p.team==="superbase":r.p.team!=="superbase"));});
   function cell(f,big){return function(r){var v=r[f];if(!M||v==null)return "";return v?(big?"<b>"+fmt(v)+"</b>":fmt(v)):"0";};}
+  function cashCell(f,big){return function(r){var v=r[f];if(!M||v==null)return "";return (big?"<b>":"")+money(v)+(big?"</b>":"");};}
   var mon=MON[+S.month.slice(5)-1];
   var cols=[
     {k:"name",h:"Name",lab:"Name",nm:1,alpha:1,v:function(r){return r.name;},html:function(r){return '<b class="no">'+r._n+"</b>"+esc(r.name)+(r.s.lic_new?' <span class="tag n">Licensed '+esc(r.s.lic_new.slice(5))+"</span>":"");}}];
   [["m"," ("+mon+")",""],["12"," (12 mo)","_12"]].forEach(function(P){var m=P[0]==="m";
     cols.push({k:"prec"+P[2],h:"Pers<br>Recruits",lab:"Pers Recruits"+P[1],cls:"n gs",v:function(r){return r["prec"+P[2]];},html:cell("prec"+P[2],m)},
-      {k:"ppts"+P[2],h:"Pers<br>Production",lab:"Pers Production"+P[1],cls:"n",v:function(r){return r["ppts"+P[2]];},html:cell("ppts"+P[2],m)});});
+      {k:"ppts"+P[2],h:"Pers<br>Production",lab:"Pers Production"+P[1],cls:"n",v:function(r){return r["ppts"+P[2]];},html:cell("ppts"+P[2],m)},
+      {k:"cf"+P[2],h:"Cash<br>flow",lab:"Cash flow"+P[1],cls:"n",v:function(r){return r["cf"+P[2]];},html:cashCell("cf"+P[2],m)});});
   cols.push({k:"team",h:"Team",lab:"Team",cls:"c gs",alpha:1,filter:1,order:[baseFn()+"'s base",superFn()+"'s base"],v:function(r){return r.p.team==="superbase"?superFn()+"'s base":baseFn()+"'s base";},html:function(r){return teamTag(r.p.team);}},
     {k:"title",h:"Title<br>Level",lab:"Title Level",cls:"c",alpha:1,filter:1,v:function(r){return r.p.title||"";},html:function(r){return esc(r.p.title||"");}},
     {k:"md",h:"Upline<br>MD",lab:"Upline MD",alpha:1,filter:1,v:function(r){return r.p.md||"";},html:function(r){return '<span style="font-size:11px">'+esc(r.p.md||"")+"</span>";}});
   var g={rows:list};
-  h+=grid({tab:"team",cols:cols,groups:[g],head2:'<th class="nm"></th><th colspan="2" class="gm">Current month · '+esc(mon)+'</th><th colspan="2" class="g12">Last 12 months</th><th colspan="3"></th>'});
+  h+=grid({tab:"team",cols:cols,groups:[g],head2:'<th class="nm"></th><th colspan="3" class="gm">Current month · '+esc(mon)+'</th><th colspan="3" class="g12">Last 12 months</th><th colspan="3"></th>'});
   var LN=D.lic_note||{};
   var PS=(M&&M.pts_src)||{},stale=Object.keys(PS).filter(function(k){return PS[k].stale;}).length;
-  h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. Only licensed people are listed (MyWFG Downline Status, Life and/or Securities Registered) ('+list.length+').</p></div>';
+  h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. <b>Cash flow</b> = Custom Reports Total CashFlow in Associate\'s Entire Hierarchy (month R09 / rolling 12 R08). The head-to-head cash flow totals are the sum for licensed people in that base. Only licensed people are listed (MyWFG Downline Status, Life and/or Securities Registered) ('+list.length+').</p></div>';
   $("main").innerHTML=h;
   $("pTB").onchange=function(){S.teamBase=this.value;render();};}
 
