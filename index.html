@@ -176,7 +176,7 @@ table.g tr.tot td{font-weight:700;border-top:2px solid var(--box);background:#f4
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-16";
+var APP_VERSION="2026.11.27-17";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -471,8 +471,9 @@ function rSub(){
     '<label>Date<input type="date" id="subDate" value="'+esc(defDate)+'"></label>'+
     '<label>Product<select id="subProd">'+Object.keys(SUBP).map(function(k){return '<option value="'+k+'">'+esc(SUBP[k].lab)+"</option>";}).join("")+"</select></label>"+
     '<label>Initials <small>optional · not a full name</small><input id="subLab" maxlength="24" autocomplete="off" placeholder="e.g. J.S."></label>'+
-    '<label id="subAmtL">Monthly premium ($)<input type="number" inputmode="decimal" min="0" step="0.01" id="subAmt" placeholder="0"></label>'+
-    "</div><div class=\"subpts\">Production points: <b id=\"subPts\">0</b><small id=\"subHow\">"+esc(SUBP.term.how)+"</small></div>"+
+    '<label id="subAmtL">Monthly premium ($)<small>optional if you type points</small><input type="number" inputmode="decimal" min="0" step="0.01" id="subAmt" placeholder="0"></label>'+
+    '<label>Points <small>filled from the amount, or type them yourself</small><input type="number" inputmode="decimal" step="0.01" id="subPts" value="0"></label>'+
+    "</div><p class=\"subpts\"><small id=\"subHow\">"+esc(SUBP.term.how)+"</small></p>"+
     '<p class="suberr" id="subErr" hidden></p><button type="button" class="btn" id="subAdd">Add case</button></div>';
   var mon=MON[+S.month.slice(5)-1];
   var h='<div class="rep">'+repHead("Submitted this month")+'<div class="rt">'+monthPick(ms)+fb+"<span>Ranked by submitted points · "+esc(monShort(S.month))+"</span></div>";
@@ -486,25 +487,36 @@ function rSub(){
     cases.forEach(function(c){var p=byId()[c.pid]||{};h+='<div class="case"><span class="when">'+esc(c.date||"")+'</span><span class="who">'+esc(p.name||"")+"</span>"+teamTag(p.team)+
       "<span>"+esc(prodLab(c))+(c.label?" · "+esc(c.label):"")+"</span>"+(c.amt!=null?'<span>$'+esc(fmt(c.amt))+"</span>":"")+
       '<span class="amt">'+fmt(c.pts||0)+' pts</span><button type="button" class="btn2" data-del="'+esc(c.id)+'">Delete</button></div>';});}
-  h+='</div><p class="note"><b>Points:</b> Term and IUL = monthly premium × 15. UL = monthly premium × 20. Investment lump sum = amount × 0.05. Monthly PAC = 0 points (the case is still listed). <b>On system</b> = personal production already on MyWFG this month (same as Our Team). Initials only, not a full client name, and no phones or emails. Use <b>SMD base</b> to see '+esc(baseFn())+"'s or "+esc(superFn())+"'s base; totals follow the filter.</p></div>";
+  h+='</div><p class="note"><b>Points:</b> Term and IUL = monthly premium × 15. UL = monthly premium × 20. Investment lump sum = amount × 0.05. Monthly PAC = 0 points (the case is still listed). You can also type the points yourself; the amount is then optional. <b>On system</b> = personal production already on MyWFG this month (same as Our Team). Initials only, not a full client name, and no phones or emails. Use <b>SMD base</b> to see '+esc(baseFn())+"'s or "+esc(superFn())+"'s base; totals follow the filter.</p></div>";
   $("main").innerHTML=h;
   $("pSB").onchange=function(){S.subBase=this.value;render();};
-  function syncPts(){var p=$("subProd").value,a=$("subAmt").value,pts=casePts(p,a),info=SUBP[p]||{};$("subPts").textContent=fmt(pts);$("subHow").textContent=info.how||"";
-    $("subAmtL").firstChild.textContent=(p==="lump"||p==="pac")?"Investment amount ($)":"Monthly premium ($)";}
-  $("subProd").onchange=syncPts;$("subAmt").oninput=syncPts;
+  var ptsManual=false;
+  function syncPts(){var p=$("subProd").value,a=$("subAmt").value,info=SUBP[p]||{};
+    $("subHow").textContent=info.how+(ptsManual?" · points typed directly":"");
+    $("subAmtL").firstChild.textContent=(p==="lump"||p==="pac")?"Investment amount ($)":"Monthly premium ($)";
+    if(!ptsManual){var hasAmt=a!==""&&isFinite(+a);$("subPts").value=hasAmt?String(casePts(p,a)):($("subPts").value||"0");}}
+  $("subProd").onchange=function(){syncPts();};
+  $("subAmt").oninput=function(){ptsManual=false;syncPts();};
+  $("subPts").oninput=function(){ptsManual=true;syncPts();};
+  syncPts();
   $("subAdd").onclick=addCase;}
 function showSubErr(m){var e=$("subErr");if(!e)return;if(!m){e.hidden=true;e.textContent="";return;}e.hidden=false;e.textContent=m;}
 function addCase(){
-  var pid=$("subPid").value,date=$("subDate").value,prod=$("subProd").value,lab=cleanLabel($("subLab").value),amt=+$("subAmt").value;
+  var pid=$("subPid").value,date=$("subDate").value,prod=$("subProd").value,lab=cleanLabel($("subLab").value);
+  var amtRaw=$("subAmt").value.trim(),ptsRaw=$("subPts").value.trim(),amt=amtRaw===""?null:+amtRaw,pts=+ptsRaw;
   if(!pid)return showSubErr("Pick your name.");
   if(!licensed().some(function(p){return p.id===pid;}))return showSubErr("Only licensed people can add a case.");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return showSubErr("Pick a date.");
   if(!SUBP[prod])return showSubErr("Pick a product.");
   if(lab.err)return showSubErr(lab.err);
-  if(!isFinite(amt)||amt<0)return showSubErr("Enter the amount.");
-  if(!(amt>0))return showSubErr("Enter the amount.");
+  if(amtRaw!==""&&(!isFinite(amt)||amt<0))return showSubErr("Enter a valid amount, or leave it blank and type the points.");
+  if(ptsRaw===""||!isFinite(pts))return showSubErr("Enter the points, or enter an amount so they can be calculated.");
+  if(amt==null&&ptsRaw==="")return showSubErr("Enter the amount or the points.");
   var ym=date.slice(0,7),id="r_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
-  var o={pid:pid,ym:ym,date:date,product:prod,amt:amt,pts:casePts(prod,amt),rec:0,kind:"personal",t:Date.now()};
+  var calc=(amt!=null)?casePts(prod,amt):null;
+  var o={pid:pid,ym:ym,date:date,product:prod,pts:Math.round(pts*100)/100,rec:0,kind:"personal",t:Date.now()};
+  if(amt!=null)o.amt=amt;
+  if(calc==null||o.pts!==calc)o.pts_in=1;
   if(lab.ok)o.label=lab.ok;
   PEND.results[id]=o;ls("pend",PEND);S.month=ym;SAVE.msg="Saving…";SAVE.err=false;status();save();render();}
 function delCase(id){
