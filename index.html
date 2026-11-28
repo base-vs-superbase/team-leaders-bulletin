@@ -130,6 +130,27 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 .menu button span{float:right;color:#999;font-size:11px}
 .spin{width:28px;height:28px;border:3px solid #f0d0d5;border-top-color:var(--maroon);border-radius:50%;animation:sp 1s linear infinite;margin:30px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+.subbox{border:2px solid #ef6c00;background:#fff7ef;border-radius:6px;padding:12px;margin:8px 0 14px}
+.subbox .subh{font-family:Merriweather,Georgia,serif;font-weight:700;font-size:18px;color:#333;margin:0 0 10px}
+.subg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.subg label{display:flex;flex-direction:column;gap:4px;font:700 11px Montserrat;letter-spacing:.6px;text-transform:uppercase;color:#555}
+.subg label small{font-weight:500;letter-spacing:0;text-transform:none;color:#888;font-size:10px}
+.subg input,.subg select{height:44px;width:100%;border:1px solid #c5b8a8;background:#fff;font:16px Arial;padding:0 10px;border-radius:2px;color:#222;-webkit-appearance:none;appearance:none}
+.subg select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23666'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}
+.subpts{margin:12px 0 8px;font-size:15px;color:#333}.subpts b{font-family:Merriweather,Georgia,serif;font-size:26px;color:#ef6c00;margin-left:4px}
+.subpts small{display:block;color:#777;font-size:12px;margin-top:2px}
+.suberr{color:#a6192e;font-size:13px;margin:0 0 8px}
+.subbox .btn{height:44px;font-size:15px;padding:0 18px;width:100%;margin-top:4px}
+table.g tr.tot td{font-weight:700;border-top:2px solid var(--box);background:#f4f6f7}
+.case{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:10px 0;border-bottom:1px dashed #e6e6e6;font-size:13px}
+.case:last-child{border-bottom:0}
+.case .when{color:#777;font-size:12px;min-width:72px}
+.case .who{font-weight:700}
+.case .amt{margin-left:auto;font-family:Merriweather,Georgia,serif;font-weight:700}
+.case .btn2{margin-left:8px}
+.caselist{margin:8px 0 0}
+@media(max-width:600px){.subg{grid-template-columns:1fr}.subpts b{font-size:22px}}
 @media (max-width:640px){
  .wm{font-size:19px}.wm small{display:none}.status{font-size:9px;max-width:120px;text-align:right;line-height:1.2;letter-spacing:.5px}
  h1{font-size:21px}.wrap{padding:8px 6px 100px}.rep{padding:10px 8px}.rh .mk{font-size:22px;padding-right:10px}.rh .t2{font-size:16px}.rh .t1{min-width:0}
@@ -155,7 +176,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--maroon2);margin:0
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-15";
+var APP_VERSION="2026.11.27-16";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -163,10 +184,11 @@ var TABS=[
  {id:"md",label:"MD",title:"MD Leaders Bulletin",icon:'<path d="M3 20h18v2H3zM5 10h3v8H5zm5-5h4v13h-4zm6 3h3v10h-3z"/>'},
  {id:"smd",label:"SMD",title:"SMD Leaders Bulletin",icon:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>'},
  {id:"team",label:"Our Team",title:"Our Team Leaders Bulletin",icon:'<path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm8 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM2 19c0-3 3-5 6-5s6 2 6 5v1H2zm12.5-4.6c.5-.3 1-.4 1.5-.4 3 0 6 2 6 5v1h-6v-1c0-1.7-.6-3.3-1.5-4.6z"/>'},
+ {id:"submitted",label:"Submitted",title:"Submitted this month",icon:'<path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-2 14H7v-2h10zm0-4H7v-2h10zm-3-4H7V7h7z"/>'},
  {id:"att",label:"Attendance",title:"Baseshop Attendance",icon:'<path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm4.5 8.2L7.8 15.5l1.4-1.4 1.3 1.3 4.3-4.3 1.4 1.4z"/>'}
 ];
-var S={tab:(function(){var t=(location.hash||"#assoc").slice(1);return t==="goals"?"assoc":t;})(),month:null,sort:{assoc:{k:"ppts_m",d:-1},smd:null,md:{k:"pts_m",d:-1},team:{k:"ppts",d:-1},att:null},filt:{assoc:{},smd:{},md:{},team:{},att:{}},
-  mdRank:false,teamAll:false,attType:"tue",attDate:"",adraft:{},attMD:"",attBase:"",openR:null};
+var S={tab:(function(){var t=(location.hash||"#assoc").slice(1);return t==="goals"?"assoc":t;})(),month:null,sort:{assoc:{k:"ppts_m",d:-1},smd:null,md:{k:"pts_m",d:-1},team:{k:"ppts",d:-1},submitted:{k:"pts",d:-1},att:null},filt:{assoc:{},smd:{},md:{},team:{},submitted:{},att:{}},
+  mdRank:false,teamAll:false,attType:"tue",attDate:"",adraft:{},attMD:"",attBase:"",subBase:"",openR:null};
 var D=null,E={_rev:0,goals:{},results:{},att:{}},PEND=ls("pend")||{goals:{},results:{},att:{}},SAVE={busy:false,msg:"",err:false},CUR=null;
 function $(id){return document.getElementById(id);}
 function ls(k,v){try{if(arguments.length===1){var x=localStorage.getItem(LS+k);return x?JSON.parse(x):null;}localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){return null;}}
@@ -235,7 +257,12 @@ function allMonths(){var s={};Object.keys(D.months||{}).forEach(function(m){s[m]
 function monthPick(ms){return '<select class="pick" id="pM" aria-label="Month">'+ms.map(function(m){return '<option value="'+m+'"'+(m===S.month?" selected":"")+">"+esc(monthLabel(m))+"</option>";}).join("")+"</select>";}
 function bindMonth(){var e=$("pM");if(e)e.onchange=function(){S.month=e.value;render();};}
 function repHead(t2){return '<div class="rh"><div class="mk">WFG</div><div><div class="t1">WFG Reports</div><div class="t2">'+esc(t2)+"</div></div></div>";}
-function submitted(ym){var o={},e=eff().goals;Object.keys(e).forEach(function(k){var g=e[k];if(!g||g.d||k.indexOf(ym+"|")!==0)return;if(g.spts==null&&g.srec==null)return;o[g.pid]={pts:+g.spts||0,rec:+g.srec||0,tpts:0,n:1};});return o;}
+function submitted(ym){var o={},e=eff();
+  Object.keys(e.goals||{}).forEach(function(k){var g=e.goals[k];if(!g||g.d||k.indexOf(ym+"|")!==0)return;
+    if(g.spts==null&&g.srec==null&&g.slic==null)return;o[g.pid]={pts:+g.spts||0,rec:+g.srec||0,lic:+g.slic||0,n:0};});
+  Object.keys(e.results||{}).forEach(function(k){var r=e.results[k];if(!r||r.d||r.ym!==ym||!r.pid)return;
+    var x=o[r.pid]||(o[r.pid]={pts:0,rec:0,lic:0,n:0});x.pts+=(+r.pts||0);x.rec+=(+r.rec||0);x.n++;});
+  return o;}
 function goal(ym,pid){var g=eff().goals[ym+"|"+pid];return g&&!g.d?g:null;}
 function sysRow(ym,pid){var t=D.months[ym]&&D.months[ym].team;if(!t)return null;for(var i=0;i<t.rows.length;i++)if(t.rows[i].id===pid)return t.rows[i];return null;}
 // ================= generic grid: in-table filters + sort, EMD group boxes =================
@@ -260,7 +287,7 @@ function grid(o){
     if(!all.length&&g.emptyMsg)h+='<tr class="bx last '+cls+'"><td colspan="'+cols.length+'" class="na">'+g.emptyMsg+"</td></tr>";
     all.forEach(function(r,i){if(!r._pin)n++;r._n=r._pin?"":n;shown++;
       h+='<tr class="bx '+cls+(i%2?" alt":"")+(i===all.length-1&&!g.foot?" last":"")+(r._cls?" "+r._cls:"")+'">'+cols.map(function(c){return '<td class="'+(c.nm?"nm ":"")+(c.cls||"")+'">'+c.html(r)+"</td>";}).join("")+"</tr>"+(r._after?r._after:"");});
-    if(g.foot)h+='<tr class="bx last more '+cls+'"><td colspan="'+cols.length+'">'+g.foot+"</td></tr>";
+    if(g.total){var tr=g.total;h+='<tr class="bx last tot '+cls+'">'+cols.map(function(c){return '<td class="'+(c.nm?"nm ":"")+(c.cls||"")+'">'+c.html(tr)+"</td>";}).join("")+"</tr>";}    if(g.foot)h+='<tr class="bx last more '+cls+'"><td colspan="'+cols.length+'">'+g.foot+"</td></tr>";
     h+='</tbody><tbody><tr class="sp"><td colspan="'+cols.length+'"></td></tr></tbody>';});
   if(!shown&&!gi)h+='<tbody><tr><td colspan="'+cols.length+'" class="empty">Nothing matches this filter.</td></tr></tbody>';
   return h+"</table></div>";}
@@ -287,7 +314,7 @@ function render(){
   $("nav").innerHTML=TABS.map(function(t){return '<button type="button" data-t="'+t.id+'" class="'+(t.id===S.tab?"on":"")+'"><svg viewBox="0 0 24 24">'+t.icon+"</svg>"+esc(t.label)+"</button>";}).join("");
   $("h1").textContent=T.title;$("crumbT").textContent=T.title;document.title=T.title+" - Team Competition";
   if(!D)return;
-  ({assoc:rAssoc,smd:rSMD,md:rMD,team:rTeam,att:rAtt})[S.tab]();bindMonth();saveBar();
+  ({assoc:rAssoc,smd:rSMD,md:rMD,team:rTeam,submitted:rSub,att:rAtt})[S.tab]();bindMonth();saveBar();
 }
 function lbN(v,f){if(v===null||v===undefined||v==="")return null;v=+v;if(isNaN(v))return null;if(f.indexOf("pts")<0)return String(Math.round(v));var a=Math.abs(v);
   return a>=1e6?(v/1e6).toFixed(2)+"M":a>=1e5?Math.round(v/1e3)+"K":a>=1e4?(v/1e3).toFixed(1)+"K":Math.round(v).toLocaleString("en-US");}
@@ -367,11 +394,11 @@ function rMD(){
 // ---------- 3. Our Team: base vs base battle + points + licences ----------
 function battle(M,rows){
   var own={};(M&&M.rows||[]).forEach(function(r){own[r.id]=r;});var H=own[baseSmd().id]||{},Su=own[superSmd().id]||{};
-  var lic={base:0,superbase:0},sub={base:{rec:0,pts:0,lic:0},superbase:{rec:0,pts:0,lic:0}},anySub=false,e=eff().goals;
+  var lic={base:0,superbase:0},sub={base:{rec:0,pts:0,lic:0},superbase:{rec:0,pts:0,lic:0}},anySub=false;
   lic.base=H.lic_m;lic.superbase=Su.lic_m;
   var tm={};roster().forEach(function(p){tm[p.id]=p.team==="superbase"?"superbase":"base";});
-  Object.keys(e).forEach(function(k){var g=e[k];if(!g||g.d||k.indexOf(S.month+"|")!==0||!tm[g.pid])return;var x=sub[tm[g.pid]];
-    if(g.srec!=null||g.spts!=null||g.slic!=null)anySub=true;x.rec+=(+g.srec||0);x.pts+=(+g.spts||0);x.lic+=(+g.slic||0);});
+  var sm=submitted(S.month);Object.keys(sm).forEach(function(pid){if(!tm[pid])return;var x=sub[tm[pid]],v=sm[pid];
+    if(v.pts||v.rec||v.lic||v.n)anySub=true;x.rec+=v.rec;x.pts+=v.pts;x.lic+=v.lic;});
   var wins={a:0,b:0};
   function row(lab,a,b,pts){var has=M&&a!=null&&b!=null;if(!has)return '<div class="bt-row"><div class="bt-v a">–</div><div class="bt-mid"><div class="bt-lab">'+lab+'</div><div class="bt-bar"><i style="width:50%"></i><u style="width:50%"></u></div></div><div class="bt-v b">–</div></div>';
     var A=Math.max(a,0),B=Math.max(b,0),tot=A+B,pa=tot?Math.round(A*100/tot):50,lead=a>b?"a":b>a?"b":"";if(lead)wins[lead]++;
@@ -386,7 +413,7 @@ function battle(M,rows){
     '<div class="bt-motto">Build your base. Become the next SMD. 🚀</div>'+
     '<div class="bt-sec sys"><div class="bt-h"><span class="bt-tag">✔ On system</span> <small>MyWFG'+(oa?" · as of "+oa:"")+'</small><span class="bt-sc">'+(M?score(sw):"")+'</span></div>'+sys+'</div>'+
     '<div class="bt-sec subm"><div class="bt-h"><span class="bt-tag">✎ Submitted</span> <small>already saved</small><span class="bt-sc">'+(anySub?score(wins):"Nothing submitted yet")+'</span></div>'+sb+'</div>'+
-    '<div class="bt-note">'+esc(monShort(S.month))+' · On system recruits and points = SMD Base from each SMD\'s own Points and Recruits report ('+esc(firstName(baseSmd().name)+' '+baseSmd().id+', '+firstName(superSmd().name)+' '+superSmd().id)+'); licences = new licences in each SMD\'s base from MyWFG Downline Status. Submitted = saved submitted totals for each base.</div></div>';}
+    '<div class="bt-note">'+esc(monShort(S.month))+' · On system recruits and points = SMD Base from each SMD\'s own Points and Recruits report ('+esc(firstName(baseSmd().name)+' '+baseSmd().id+', '+firstName(superSmd().name)+' '+superSmd().id)+'); licences = new licences in each SMD\'s base from MyWFG Downline Status. Submitted = cases typed on the Submitted tab (plus any earlier saved totals) for each base.</div></div>';}
 function rTeam(){
   var ms=allMonths().filter(function(m){return D.months[m]&&D.months[m].team||m===todayYMD().slice(0,7);});if(ms.indexOf(S.month)<0)S.month=D.month;
   var M=(D.months[S.month]||{}).team,pt=(M&&M.pers_top)||500,sub=submitted(S.month);
@@ -412,6 +439,79 @@ function rTeam(){
   var PS=(M&&M.pts_src)||{},stale=Object.keys(PS).filter(function(k){return PS[k].stale;}).length;
   h+='<p class="note">Every number here comes from '+esc(baseFn())+'\'s own MyWFG hierarchy reports, never the Leaders Bulletin, so nobody in the team is skipped. <b>Pers Recruits</b> = Custom Reports Total Personal Recruits (Entire Hierarchy, month R13 / rolling 12 R14). <b>Pers Production</b> = Custom Reports Total Personal Net Points (Entire Hierarchy, month / rolling 12), as of '+esc(pa||"")+(stale?" (last good pull kept)":"")+'; '+esc(baseFn())+'\'s and '+esc(superFn())+'\'s month comes from their own Points and Recruits reports. Only licensed people are listed (MyWFG Downline Status, Life and/or Securities Registered) ('+list.length+').</p></div>';
   $("main").innerHTML=h;}
+
+var SUBP={term:{lab:"Term",rate:15,how:"monthly premium × 15"},iul:{lab:"IUL",rate:15,how:"monthly premium × 15"},ul:{lab:"UL",rate:20,how:"monthly premium × 20"},lump:{lab:"Investment lump sum",rate:0.05,how:"amount × 0.05"},pac:{lab:"Investment monthly PAC",rate:0,how:"monthly PAC = 0 points"}};
+function casePts(prod,amt){var p=SUBP[prod];if(!p)return 0;var a=+amt;if(!isFinite(a)||a<0)return 0;return Math.round(a*p.rate*100)/100;}
+function prodLab(c){return (SUBP[c.product]&&SUBP[c.product].lab)||c.product||"";}
+function licensed(){return roster().filter(function(p){return p.dl&&!p.extra;});}
+function monthCases(ym){var out=[],e=eff().results||{};Object.keys(e).forEach(function(k){var r=e[k];if(!r||r.d||r.ym!==ym)return;out.push(Object.assign({id:k},r));});out.sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""))||(+b.t||0)-(+a.t||0);});return out;}
+function cleanLabel(s){s=String(s||"").trim();if(!s)return {ok:""};
+  if(/[\w.+-]+@[\w-]+\.[\w.]+/.test(s))return {err:"Don't enter an email. Initials only."};
+  if(/\+?1?[\s.(-]*\d{3}[\s.)-]*\d{3}[\s.-]*\d{4}/.test(s))return {err:"Don't enter a phone number. Initials only."};
+  if(s.length>24||s.split(/\s+/).filter(Boolean).length>3)return {err:"Use short initials only (e.g. J.S.), not a full name."};
+  return {ok:s};}
+function rSub(){
+  var ms=allMonths();if(ms.indexOf(S.month)<0)S.month=D.month||ms[0];
+  var lics=licensed(),sm=submitted(S.month);
+  $("sub").textContent="Business submitted this month · licensed people · "+monthLabel(S.month);
+  var shown=lics.filter(function(p){return !S.subBase||(S.subBase==="superbase"?p.team==="superbase":p.team!=="superbase");});
+  var rows=shown.map(function(p){var s=sm[p.id]||{pts:0,n:0},sys=sysRow(S.month,p.id)||{};
+    return {p:p,name:p.name,pts:+s.pts||0,n:+s.n||0,sys:sys.ppts!=null?+sys.ppts:null,_cls:""};});
+  var tot={pts:0,n:0,sys:0,sysN:0};rows.forEach(function(r){tot.pts+=r.pts;tot.n+=r.n;if(r.sys!=null){tot.sys+=r.sys;tot.sysN++;}});
+  var cols=[
+    {k:"name",h:"Name",lab:"Name",nm:1,alpha:1,v:function(r){return r.name;},html:function(r){return r.total?"<b>Total</b>":'<b class="no">'+(r._n||"")+"</b>"+esc(r.name)+teamTag(r.p.team);}},
+    {k:"n",h:"Cases",lab:"Cases",cls:"n",v:function(r){return r.n;},html:function(r){return r.n?String(r.n):"0";}},
+    {k:"pts",h:"Submitted<br>points",lab:"Submitted points",cls:"n",v:function(r){return r.pts;},html:function(r){return r.pts?'<b>'+fmt(r.pts)+"</b>":"0";}},
+    {k:"sys",h:"On system<br>MTD pts",lab:"On system MTD personal points",cls:"n gs",v:function(r){return r.sys;},html:function(r){return r.sys!=null?fmt(r.sys):"";}}];
+  var fb='<select class="pick" id="pSB" aria-label="Filter by SMD base">'+[["","SMD base: All"],["base",baseFn()+"'s base"],["superbase",superFn()+"'s base"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(S.subBase||"")?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";
+  var today=todayYMD(),defDate=(today.slice(0,7)===S.month)?today:S.month+"-01";
+  var opts=lics.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.team==="superbase"?" · Super base":" · Base")+"</option>";}).join("");
+  var form='<div class="subbox"><div class="subh">Add a submitted case</div><div class="subg">'+
+    '<label>Name<select id="subPid"><option value="">Pick your name</option>'+opts+"</select></label>"+
+    '<label>Date<input type="date" id="subDate" value="'+esc(defDate)+'"></label>'+
+    '<label>Product<select id="subProd">'+Object.keys(SUBP).map(function(k){return '<option value="'+k+'">'+esc(SUBP[k].lab)+"</option>";}).join("")+"</select></label>"+
+    '<label>Initials <small>optional · not a full name</small><input id="subLab" maxlength="24" autocomplete="off" placeholder="e.g. J.S."></label>'+
+    '<label id="subAmtL">Monthly premium ($)<input type="number" inputmode="decimal" min="0" step="0.01" id="subAmt" placeholder="0"></label>'+
+    "</div><div class=\"subpts\">Production points: <b id=\"subPts\">0</b><small id=\"subHow\">"+esc(SUBP.term.how)+"</small></div>"+
+    '<p class="suberr" id="subErr" hidden></p><button type="button" class="btn" id="subAdd">Add case</button></div>';
+  var mon=MON[+S.month.slice(5)-1];
+  var h='<div class="rep">'+repHead("Submitted this month")+'<div class="rt">'+monthPick(ms)+fb+"<span>Ranked by submitted points · "+esc(monShort(S.month))+"</span></div>";
+  h+=form;
+  h+=grid({tab:"submitted",cols:cols,groups:[{title:esc((S.subBase==="superbase"?superFn()+"'s base":S.subBase==="base"?baseFn()+"'s base":"All licensed"))+"<small>"+rows.length+" people · "+tot.n+" cases · "+fmt(tot.pts)+" submitted pts</small>",rows:rows,total:{name:"Total",n:tot.n,pts:tot.pts,sys:tot.sysN?tot.sys:null,total:true,p:{team:""}}}],
+    head2:'<th class="nm"></th><th colspan="2" class="gm">Submitted · '+esc(mon)+'</th><th class="g12">On system</th>'});
+  var cases=monthCases(S.month).filter(function(c){var p=byId()[c.pid];if(!p||!p.dl)return false;if(S.subBase==="superbase")return p.team==="superbase";if(S.subBase==="base")return p.team!=="superbase";return true;});
+  h+='<div class="caselist">';
+  if(!cases.length)h+='<p class="note">No cases typed for this month yet. Add one above. Everyone sees everyone.</p>';
+  else{h+='<div class="subh" style="margin:12px 0 0;font-size:16px">Cases this month</div>';
+    cases.forEach(function(c){var p=byId()[c.pid]||{};h+='<div class="case"><span class="when">'+esc(c.date||"")+'</span><span class="who">'+esc(p.name||"")+"</span>"+teamTag(p.team)+
+      "<span>"+esc(prodLab(c))+(c.label?" · "+esc(c.label):"")+"</span>"+(c.amt!=null?'<span>$'+esc(fmt(c.amt))+"</span>":"")+
+      '<span class="amt">'+fmt(c.pts||0)+' pts</span><button type="button" class="btn2" data-del="'+esc(c.id)+'">Delete</button></div>';});}
+  h+='</div><p class="note"><b>Points:</b> Term and IUL = monthly premium × 15. UL = monthly premium × 20. Investment lump sum = amount × 0.05. Monthly PAC = 0 points (the case is still listed). <b>On system</b> = personal production already on MyWFG this month (same as Our Team). Initials only, not a full client name, and no phones or emails. Use <b>SMD base</b> to see '+esc(baseFn())+"'s or "+esc(superFn())+"'s base; totals follow the filter.</p></div>";
+  $("main").innerHTML=h;
+  $("pSB").onchange=function(){S.subBase=this.value;render();};
+  function syncPts(){var p=$("subProd").value,a=$("subAmt").value,pts=casePts(p,a),info=SUBP[p]||{};$("subPts").textContent=fmt(pts);$("subHow").textContent=info.how||"";
+    $("subAmtL").firstChild.textContent=(p==="lump"||p==="pac")?"Investment amount ($)":"Monthly premium ($)";}
+  $("subProd").onchange=syncPts;$("subAmt").oninput=syncPts;
+  $("subAdd").onclick=addCase;}
+function showSubErr(m){var e=$("subErr");if(!e)return;if(!m){e.hidden=true;e.textContent="";return;}e.hidden=false;e.textContent=m;}
+function addCase(){
+  var pid=$("subPid").value,date=$("subDate").value,prod=$("subProd").value,lab=cleanLabel($("subLab").value),amt=+$("subAmt").value;
+  if(!pid)return showSubErr("Pick your name.");
+  if(!licensed().some(function(p){return p.id===pid;}))return showSubErr("Only licensed people can add a case.");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return showSubErr("Pick a date.");
+  if(!SUBP[prod])return showSubErr("Pick a product.");
+  if(lab.err)return showSubErr(lab.err);
+  if(!isFinite(amt)||amt<0)return showSubErr("Enter the amount.");
+  if(!(amt>0))return showSubErr("Enter the amount.");
+  var ym=date.slice(0,7),id="r_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+  var o={pid:pid,ym:ym,date:date,product:prod,amt:amt,pts:casePts(prod,amt),rec:0,kind:"personal",t:Date.now()};
+  if(lab.ok)o.label=lab.ok;
+  PEND.results[id]=o;ls("pend",PEND);S.month=ym;SAVE.msg="Saving…";SAVE.err=false;status();save();render();}
+function delCase(id){
+  var r=(eff().results||{})[id];if(!r||r.d)return;
+  var p=byId()[r.pid]||{};
+  if(!confirm("Remove this case for "+(p.name||"this person")+" on "+(r.date||"")+" · "+prodLab(r)+" · "+fmt(r.pts||0)+" pts?"))return;
+  PEND.results[id]=Object.assign({},r,{d:1,t:Date.now()});ls("pend",PEND);SAVE.msg="Saving…";SAVE.err=false;status();save();render();}
 function saveBar(){var n=S.tab==="att"?adraftN():0;
   $("savebar").innerHTML=n?'<div class="savebar"><div><b>'+n+"</b> "+(n===1?"person":"people")+' changed <button class="btn" id="gSave">Save attendance</button><button class="btn2" id="gUndo">Undo</button></div></div>':"";
   if(n){$("gSave").onclick=saveAtt;$("gUndo").onclick=function(){S.adraft={};render();};}}
@@ -469,6 +569,7 @@ $("main").addEventListener("input",function(e){var t=e.target;if(t.matches("inpu
   var g=arec(pid),orig=g&&g[f]!=null?String(g[f]):"";if(t.value===orig)delete d[f];else d[f]=t.value;t.classList.toggle("ch",f in d);saveBar();}});
 $("main").addEventListener("click",function(e){var b;
   if((b=e.target.closest("[data-more]"))){S.teamAll=!S.teamAll;render();return;}
+  if((b=e.target.closest("[data-del]"))){delCase(b.getAttribute("data-del"));return;}
 });
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.tab=b.getAttribute("data-t");history.replaceState(null,"","#"+S.tab);window.scrollTo(0,0);render();});
 $("refresh").onclick=function(){load();};
