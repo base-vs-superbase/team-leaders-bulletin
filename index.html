@@ -142,6 +142,8 @@ table.g tr.tot td{font-weight:700;border-top:2px solid var(--box);background:#f4
 input.si{width:72px;height:30px;border:1px solid #aab2b8;font:16px/28px Arial,sans-serif;text-align:right;padding:0 6px;background:#fff;border-radius:0;-moz-appearance:textfield}
 input.si.sn{width:52px}
 input.si::-webkit-outer-spin-button,input.si::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input.si.est{background:#eef5fb;border-color:#7fa6c9}
+table.g small.nr{display:block;font-size:10px;color:#8a5a00;font-weight:normal}
 input.si.ch{border-color:var(--maroon2);background:#fff6f7}
 .case{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:10px 0;border-bottom:1px dashed #e6e6e6;font-size:13px}
 .case:last-child{border-bottom:0}
@@ -176,7 +178,7 @@ input.si.ch{border-color:var(--maroon2);background:#fff6f7}
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026.11.27-20";
+var APP_VERSION="2026.11.28-21";
 var DATA_URL="https://api.npoint.io/acaafc8f193bfc2d2b17", ENTRIES_URL="https://api.npoint.io/ad75ecdcc09ca8b3fd50";
 var LS="tlb-v1:",TZ="America/Toronto";
 var TABS=[
@@ -268,7 +270,10 @@ function submitted(ym){var o={},e=eff(),tot={};
   Object.keys(e.goals||{}).forEach(function(k){var g=e.goals[k];if(!g||g.d||k.indexOf(ym+"|")!==0||o[g.pid])return;
     if(g.spts==null&&g.srec==null&&g.slic==null)return;
     var x=o[g.pid]={pts:+g.spts||0,rec:+g.srec||0,lic:+g.slic||0,n:0};if(+g.spts||+g.srec)x.n=Math.max(x.n,1);});
+  // group-post estimates (sync: UL x20, term/IUL x15, lump-sum investments x0.05) fill in anyone with no typed value; typed totals win
+  var es=estSub(ym);Object.keys(es.by||{}).forEach(function(pid){if(o[pid])return;var v=es.by[pid];o[pid]={pts:+v.pts||0,rec:0,lic:0,n:+v.n||0,est:1};});
   return o;}
+function estSub(ym){var m=D&&D.months&&D.months[ym];return (m&&m.est_sub)||{};}
 function goal(ym,pid){var g=eff().goals[ym+"|"+pid];return g&&!g.d?g:null;}
 function sysRow(ym,pid){var t=D.months[ym]&&D.months[ym].team;if(!t)return null;for(var i=0;i<t.rows.length;i++)if(t.rows[i].id===pid)return t.rows[i];return null;}
 // ================= generic grid: in-table filters + sort, EMD group boxes =================
@@ -505,23 +510,24 @@ function rSub(){
   $("sub").textContent="Business submitted this month · licensed people · "+monthLabel(ym);
   var shown=lics.filter(function(p){return !S.subBase||(S.subBase==="superbase"?p.team==="superbase":p.team!=="superbase");});
   var rows=shown.map(function(p){var s=sm[p.id]||{pts:0,n:0},sys=sysRow(ym,p.id)||{};
-    return {p:p,name:p.name,pts:+s.pts||0,n:+s.n||0,sys:sys.ppts!=null?+sys.ppts:null,_cls:""};});
+    return {p:p,name:p.name,pts:+s.pts||0,n:+s.n||0,est:!!s.est,nr:+((estSub(ym).needs_rule||{})[p.id])||0,sys:sys.ppts!=null?+sys.ppts:null,_cls:""};});
   var tot={pts:0,n:0,sys:0,sysN:0};rows.forEach(function(r){tot.pts+=r.pts;tot.n+=r.n;if(r.sys!=null){tot.sys+=r.sys;tot.sysN++;}});
   function inp(r,f,cls,lab){
     if(r.total)return '<span data-r'+f[0]+'="1">'+(f==="pts"&&r.pts?'<b>'+fmt(r.pts)+"</b>":fmt(r[f]||0))+"</span>";
-    return '<input class="si '+cls+'" type="number" inputmode="decimal" step="'+(f==="n"?"1":"0.01")+'" min="0" data-pid="'+esc(r.p.id)+'" data-f="'+f+'" value="'+esc(String(r[f]||0))+'" aria-label="'+lab+", "+esc(r.name)+'">';
+    return '<input class="si '+cls+(r.est&&(f==="pts"||f==="n")?" est":"")+'" title="'+(r.est&&(f==="pts"||f==="n")?"Estimated from group result posts. Type a number to replace it.":"")+'" type="number" inputmode="decimal" step="'+(f==="n"?"1":"0.01")+'" min="0" data-pid="'+esc(r.p.id)+'" data-f="'+f+'" value="'+esc(String(r[f]||0))+'" aria-label="'+lab+", "+esc(r.name)+'">';
   }
   var cols=[
-    {k:"name",h:"Name",lab:"Name",nm:1,alpha:1,v:function(r){return r.name;},html:function(r){return r.total?"<b>Total</b>":'<b class="no">'+(r._n||"")+"</b>"+esc(r.name)+teamTag(r.p.team);}},
+    {k:"name",h:"Name",lab:"Name",nm:1,alpha:1,v:function(r){return r.name;},html:function(r){return r.total?"<b>Total</b>":'<b class="no">'+(r._n||"")+"</b>"+esc(r.name)+teamTag(r.p.team)+(r.nr?'<small class="nr">'+r.nr+" post"+(r.nr>1?"s":"")+" waiting for a points rule</small>":"");}},
     {k:"n",h:"Cases",lab:"Cases",cls:"c",v:function(r){return r.n;},html:function(r){return inp(r,"n","sn","Cases");}},
     {k:"pts",h:"Submitted<br>pts",lab:"Submitted points",cls:"n",v:function(r){return r.pts;},html:function(r){return inp(r,"pts","sp","Submitted points");}},
     {k:"sys",h:"On system<br>MTD pts",lab:"On system MTD personal points",cls:"n gs",v:function(r){return r.sys;},html:function(r){return r.sys!=null?fmt(r.sys):"";}}
   ];
   var fb='<select class="pick" id="pSB" aria-label="Filter by SMD base">'+[["","SMD base: All"],["base",baseFn()+"'s base"],["superbase",superFn()+"'s base"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(S.subBase||"")?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";
   var totRow={name:"Total",pts:tot.pts,n:tot.n,sys:tot.sysN?tot.sys:null,total:true,p:{team:""}};
+  var es=estSub(ym),esAt=es.as_of?new Date(es.as_of).toLocaleString("en-CA",{timeZone:TZ,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" EST":"";
   var h='<div class="rep">'+bar("Submitted",ms,fb,"Type cases and combined submitted pts · "+esc(monShort(ym))+" · ranked by submitted pts");
   h+=grid({tab:"submitted",cols:cols,groups:[{title:esc((S.subBase==="superbase"?superFn()+"'s base":S.subBase==="base"?baseFn()+"'s base":"All licensed"))+"<small>"+rows.length+" people · "+tot.n+" cases · "+fmt(tot.pts)+" submitted pts</small>",rows:rows,total:totRow}]});
-  h+='<p class="note"><b>Cases</b> = how many cases you have submitted this month (overwrite 1 with 2 when you add another). <b>Submitted pts</b> = your combined total for those cases; add them up and type the new total. <b>On system</b> = personal production already on MyWFG this month (same as Our Team). Use <b>SMD base</b> to see '+esc(baseFn())+"'s or "+esc(superFn())+"'s base; totals follow the filter.</p></div>";
+  h+='<p class="note"><b>Cases</b> = how many cases you have submitted this month (overwrite 1 with 2 when you add another). <b>Submitted pts</b> = your combined total for those cases; add them up and type the new total. <b>On system</b> = personal production already on MyWFG this month (same as Our Team). <b>Shaded numbers</b> are estimates from the result posts in the licensed group (UL x20, term and IUL x15, lump-sum investments x0.05; monthly PACs count 0)'+(esAt?" · refreshed "+esAt:"")+'. Type a number to replace an estimate; typed numbers are kept. Use <b>SMD base</b> to see '+esc(baseFn())+"'s or "+esc(superFn())+"'s base; totals follow the filter.</p></div>";
   $("main").innerHTML=h;
   document.querySelectorAll("table.g tbody tr.bx").forEach(function(tr){var inp=tr.querySelector("input.si");if(inp)tr.setAttribute("data-pid",inp.getAttribute("data-pid"));});
   $("pSB").onchange=function(){S.subBase=this.value;render();};
